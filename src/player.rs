@@ -1,0 +1,682 @@
+//! The playback engine: one thread that owns the DAC.
+//!
+//! It plays the current track, opens the queued one only after the current
+//! response has fully arrived (A-HTTP-1), chains them without a gap when the
+//! format is the same, seeks with one ranged request (A-HTTP-5), gathers a margin
+//! before the device starts and after an underrun, and reports the position of
+//! what has actually been heard (A-STATE-2).
+
+use std::collections::VecDeque;
+use std::sync::mpsc::{Receiver, RecvTimeoutError};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use crate::alsa::{AlsaPcm, PcmSettings, Written};
+use crate::format::{self, Format, Header};
+use crate::pack::{self, DeviceFormat, DsdGuard};
+use crate::source::{Chunk, Source, SourceOptions};
+
+/// What the player needs from the DAC; ALSA in production, memory in tests.
+pub trait Output: Send {
+    fn configured_for(&self, source: &Format) -> bool;
+    fn configure(&mut self, source: &Format) -> Result<DeviceFormat, String>;
+    fn write(&mut self, bytes: &[u8]) -> Result<Written, String>;
+    fn wait(&mut self, ms: i32);
+    fn delay(&mut self) -> u64;
+    fn pause(&mut self, on: bool) -> Result<bool, String>;
+    fn drain_step(&mut self) -> Result<bool, String>;
+    fn reset(&mut self) -> Result<(), String>;
+    fn close(&mut self);
+}
+
+pub struct AlsaOutput {
+    pub pcm: AlsaPcm,
+    pub settings: PcmSettings,
+}
+
+impl Output for AlsaOutput {
+    fn configured_for(&self, source: &Format) -> bool {
+        self.pcm.configured_for(source)
+    }
+    fn configure(&mut self, source: &Format) -> Result<DeviceFormat, String> {
+        let f = self.pcm.configure(source, &self.settings)?;
+        eprintln!(
+            "sutge-renderer: {source} -> {} @ {} Hz, buffer {} frames, period {}",
+            pack::alsa_format::name(f.alsa),
+            f.rate,
+            self.pcm.buffer_frames,
+            self.pcm.period_frames
+        );
+        Ok(f)
+    }
+    fn write(&mut self, bytes: &[u8]) -> Result<Written, String> {
+        self.pcm.write(bytes)
+    }
+    fn wait(&mut self, ms: i32) {
+        self.pcm.wait(ms)
+    }
+    fn delay(&mut self) -> u64 {
+        self.pcm.delay()
+    }
+    fn pause(&mut self, on: bool) -> Result<bool, String> {
+        self.pcm.pause(on)
+    }
+    fn drain_step(&mut self) -> Result<bool, String> {
+        self.pcm.drain_step()
+    }
+    fn reset(&mut self) -> Result<(), String> {
+        self.pcm.reset()
+    }
+    fn close(&mut self) {
+        self.pcm.close()
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Track {
+    pub uri: String,
+    pub metadata: String,
+    /// Duration from the DIDL metadata, used when the stream has no real length.
+    pub duration_hint_ms: Option<u64>,
+}
+
+pub enum Command {
+    Play { track: Track, start_ms: u64 },
+    SetNext(Option<Track>),
+    Pause,
+    Resume,
+    Stop,
+    Seek(u64),
+    Skip,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PlayState {
+    Stopped,
+    Transitioning,
+    Playing,
+    Paused,
+}
+
+#[derive(Clone, Debug)]
+pub struct Status {
+    pub state: PlayState,
+    pub track: Option<Track>,
+    pub position_ms: u64,
+    pub duration_ms: Option<u64>,
+    pub error: Option<String>,
+    pub format: Option<Format>,
+    pub ended: bool,
+    pub underruns: u64,
+    /// The queued track has started (gapless or Skip): it is now `track`.
+    pub advanced: u64,
+}
+
+impl Default for Status {
+    fn default() -> Self {
+        Status { state: PlayState::Stopped, track: None, position_ms: 0, duration_ms: None, error: None, format: None, ended: false, underruns: 0, advanced: 0 }
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct PlayerOptions {
+    pub prebuffer_ms: u64,
+    pub source: SourceOptions,
+}
+
+pub type Notify = Box<dyn Fn() + Send>;
+
+struct Current {
+    track: Track,
+    source: Source,
+    header: Option<Header>,
+    /// Resource offset of the next byte read from `source`.
+    position: u64,
+    start_ms: u64,
+}
+
+struct Queued {
+    track: Track,
+    source: Option<Source>,
+}
+
+struct Mark {
+    frame: u64,
+    track: Track,
+    base_ms: u64,
+    rate: u64,
+    duration_ms: Option<u64>,
+    format: Format,
+}
+
+enum AfterDrain {
+    Stop { error: Option<String> },
+    Continue,
+}
+
+struct Engine<O: Output> {
+    out: O,
+    options: PlayerOptions,
+    status: Arc<Mutex<Status>>,
+    notify: Notify,
+    current: Option<Current>,
+    queued: Option<Queued>,
+    device: Option<DeviceFormat>,
+    written: u64,
+    marks: VecDeque<Mark>,
+    pending: Vec<u8>,
+    carry: Vec<u8>,
+    packed: Vec<u8>,
+    refill: bool,
+    paused: bool,
+    soft_paused: bool,
+    draining: Option<AfterDrain>,
+    guard: Option<DsdGuard>,
+    last_report: Instant,
+    reported_track: Option<String>,
+    /// The current track follows another one in the same session.
+    chained: bool,
+}
+
+pub fn spawn<O: Output + 'static>(out: O, options: PlayerOptions, commands: Receiver<Command>, status: Arc<Mutex<Status>>, notify: Notify) {
+    std::thread::Builder::new()
+        .name("player".into())
+        .spawn(move || {
+            let mut engine = Engine {
+                out,
+                options,
+                status,
+                notify,
+                current: None,
+                queued: None,
+                device: None,
+                written: 0,
+                marks: VecDeque::new(),
+                pending: Vec::new(),
+                carry: Vec::new(),
+                packed: Vec::new(),
+                refill: true,
+                paused: false,
+                soft_paused: false,
+                draining: None,
+                guard: None,
+                last_report: Instant::now(),
+                reported_track: None,
+                chained: false,
+            };
+            engine.run(commands);
+        })
+        .expect("spawning player thread");
+}
+
+fn sane_capacity(format: &Format) -> usize {
+    (format.byte_rate() * 3).clamp(1 << 20, 32 << 20) as usize
+}
+
+impl<O: Output> Engine<O> {
+    fn run(&mut self, commands: Receiver<Command>) {
+        loop {
+            let idle = self.current.is_none() && self.draining.is_none() || self.paused;
+            let command = if idle {
+                match commands.recv_timeout(Duration::from_millis(200)) {
+                    Ok(c) => Some(c),
+                    Err(RecvTimeoutError::Timeout) => None,
+                    Err(RecvTimeoutError::Disconnected) => return,
+                }
+            } else {
+                commands.try_recv().ok()
+            };
+            if let Some(c) = command {
+                self.apply(c);
+                continue;
+            }
+            if !idle {
+                if let Err(e) = self.step() {
+                    self.fail(e);
+                }
+            }
+            self.report(false);
+        }
+    }
+
+    fn opts(&self) -> SourceOptions {
+        self.options.source
+    }
+
+    fn apply(&mut self, command: Command) {
+        match command {
+            Command::Play { track, start_ms } => self.start(track, start_ms),
+            Command::SetNext(track) => {
+                let same = match (&self.queued, &track) {
+                    (Some(q), Some(t)) => q.track == *t,
+                    (None, None) => true,
+                    _ => false,
+                };
+                if !same {
+                    self.queued = track.map(|track| Queued { track, source: None });
+                }
+            }
+            Command::Pause => {
+                if self.current.is_some() || self.draining.is_some() {
+                    self.paused = true;
+                    match self.out.pause(true) {
+                        Ok(true) => {}
+                        _ => {
+                            // No hardware pause: discard the device buffer and refill on resume.
+                            let played = self.played();
+                            let _ = self.out.reset();
+                            self.rebase(played);
+                            self.soft_paused = true;
+                        }
+                    }
+                    self.set_state(PlayState::Paused);
+                }
+            }
+            Command::Resume => {
+                if self.paused {
+                    self.paused = false;
+                    if self.soft_paused {
+                        self.soft_paused = false;
+                        self.refill = true;
+                    } else if let Err(e) = self.out.pause(false) {
+                        self.fail(e);
+                        return;
+                    }
+                    self.set_state(PlayState::Playing);
+                }
+            }
+            Command::Stop => {
+                self.halt();
+                let mut s = self.status.lock().unwrap();
+                s.state = PlayState::Stopped;
+                s.position_ms = 0;
+                drop(s);
+                (self.notify)();
+            }
+            Command::Seek(ms) => self.seek(ms),
+            Command::Skip => {
+                if let Some(q) = self.queued.take() {
+                    self.start(q.track, 0);
+                    self.status.lock().unwrap().advanced += 1;
+                    (self.notify)();
+                }
+            }
+        }
+    }
+
+    fn halt(&mut self) {
+        self.current = None;
+        self.draining = None;
+        self.paused = false;
+        self.soft_paused = false;
+        self.pending.clear();
+        self.carry.clear();
+        self.marks.clear();
+        self.out.close();
+        self.device = None;
+        self.written = 0;
+        self.guard = None;
+        self.chained = false;
+        if let Some(q) = &mut self.queued {
+            q.source = None;
+        }
+    }
+
+    fn start(&mut self, track: Track, start_ms: u64) {
+        self.halt();
+        let source = Source::open(&track.uri, 0, 1 << 20, self.opts());
+        self.current = Some(Current { track: track.clone(), source, header: None, position: 0, start_ms });
+        self.refill = true;
+        let mut s = self.status.lock().unwrap();
+        s.state = PlayState::Transitioning;
+        s.track = Some(track);
+        s.position_ms = start_ms;
+        s.duration_ms = None;
+        s.error = None;
+        s.ended = false;
+        drop(s);
+        self.reported_track = None;
+        (self.notify)();
+    }
+
+    fn seek(&mut self, ms: u64) {
+        let Some(cur) = &mut self.current else { return };
+        let Some(header) = cur.header else {
+            cur.start_ms = ms;
+            return;
+        };
+        let group = self.device.map_or(1, |d| d.group);
+        let offset = header.offset_for(ms, group);
+        let frames = (offset - header.data_offset) / header.format.frame_bytes();
+        let actual_ms = frames * 1000 / header.format.frame_rate();
+        cur.source = Source::open(&cur.track.uri, offset, sane_capacity(&header.format), self.options.source);
+        cur.position = offset;
+        let track = cur.track.clone();
+        let duration = header.duration_ms().or(track.duration_hint_ms);
+        let _ = self.out.reset();
+        self.pending.clear();
+        self.carry.clear();
+        self.written = 0;
+        self.marks.clear();
+        self.draining = None;
+        self.marks.push_back(Mark { frame: 0, track, base_ms: actual_ms, rate: self.device.map_or(1, |d| u64::from(d.rate)), duration_ms: duration, format: header.format });
+        if let Some(q) = &mut self.queued {
+            q.source = None;
+        }
+        if let Some(g) = &mut self.guard {
+            *g = DsdGuard::new(header.format.channels, header.format.frame_rate() / 4);
+        }
+        self.refill = true;
+        if self.paused {
+            // Seeking while paused: stay paused at the new position.
+            self.soft_paused = true;
+        }
+        let mut s = self.status.lock().unwrap();
+        s.position_ms = actual_ms;
+        if !self.paused {
+            s.state = PlayState::Transitioning;
+        }
+        drop(s);
+        (self.notify)();
+    }
+
+    fn fail(&mut self, error: String) {
+        eprintln!("sutge-renderer: playback stopped: {error}");
+        self.halt();
+        let mut s = self.status.lock().unwrap();
+        s.state = PlayState::Stopped;
+        s.error = Some(error);
+        drop(s);
+        (self.notify)();
+    }
+
+    fn set_state(&self, state: PlayState) {
+        let mut s = self.status.lock().unwrap();
+        if s.state != state {
+            s.state = state;
+            drop(s);
+            (self.notify)();
+        }
+    }
+
+    fn played(&mut self) -> u64 {
+        self.written.saturating_sub(self.out.delay())
+    }
+
+    /// After discarding the device buffer, restart the timeline at `played`.
+    fn rebase(&mut self, played: u64) {
+        // The frames still in the device are gone; the timeline restarts at what was heard.
+        if let Some((mark, ms)) = self.position_at(played) {
+            self.marks.clear();
+            self.marks.push_back(Mark { frame: 0, base_ms: ms, ..mark });
+        }
+        self.written = 0;
+        self.pending.clear();
+    }
+
+    fn position_at(&self, played: u64) -> Option<(Mark, u64)> {
+        let mark = self.marks.iter().rev().find(|m| m.frame <= played).or(self.marks.front())?;
+        let ms = mark.base_ms + played.saturating_sub(mark.frame) * 1000 / mark.rate.max(1);
+        Some((Mark { track: mark.track.clone(), ..*mark }, ms))
+    }
+
+    fn report(&mut self, force: bool) {
+        if !force && self.last_report.elapsed() < Duration::from_millis(100) {
+            return;
+        }
+        self.last_report = Instant::now();
+        if self.marks.is_empty() || self.paused {
+            return;
+        }
+        let played = self.played();
+        while self.marks.len() > 1 && self.marks[1].frame <= played {
+            self.marks.pop_front();
+        }
+        let Some((mark, ms)) = self.position_at(played) else { return };
+        let changed = self.reported_track.as_deref() != Some(mark.track.uri.as_str());
+        let mut s = self.status.lock().unwrap();
+        s.position_ms = ms;
+        s.duration_ms = mark.duration_ms;
+        s.format = Some(mark.format);
+        let advanced = changed && self.reported_track.is_some();
+        if changed {
+            s.track = Some(mark.track.clone());
+            if advanced {
+                s.advanced += 1;
+            }
+        }
+        drop(s);
+        if changed {
+            self.reported_track = Some(mark.track.uri);
+            if advanced {
+                (self.notify)();
+            }
+        }
+    }
+
+    /// One unit of work; returns quickly so commands are handled promptly.
+    fn step(&mut self) -> Result<(), String> {
+        if self.draining.is_some() {
+            if !self.out.drain_step()? {
+                self.out.wait(10);
+                self.report(false);
+                return Ok(());
+            }
+            self.report(true);
+            let after = self.draining.take().unwrap();
+            self.written = 0;
+            self.marks.clear();
+            match after {
+                AfterDrain::Stop { error } => {
+                    self.halt();
+                    let mut s = self.status.lock().unwrap();
+                    s.state = PlayState::Stopped;
+                    s.ended = error.is_none();
+                    s.error = error;
+                    drop(s);
+                    (self.notify)();
+                }
+                AfterDrain::Continue => {}
+            }
+            return Ok(());
+        }
+
+        // Write what is already packed.
+        if !self.pending.is_empty() {
+            return self.flush();
+        }
+
+        let Some(cur) = &mut self.current else { return Ok(()) };
+
+        // Header.
+        if cur.header.is_none() {
+            let track = cur.track.clone();
+            let Some(h) = read_header(cur)? else { return Ok(()) };
+            let start_ms = std::mem::take(&mut cur.start_ms);
+            self.guard = h.format.is_dsd().then(|| DsdGuard::new(h.format.channels, h.format.frame_rate() / 4));
+            if std::mem::take(&mut self.chained) && self.out.configured_for(&h.format) {
+                // Same format as the track before: chain without a gap.
+                self.marks.push_back(Mark {
+                    frame: self.written,
+                    track: track.clone(),
+                    base_ms: 0,
+                    rate: self.device.map_or(1, |d| u64::from(d.rate)),
+                    duration_ms: h.duration_ms().or(track.duration_hint_ms),
+                    format: h.format,
+                });
+            }
+            if start_ms > 0 {
+                if !self.out.configured_for(&h.format) {
+                    self.device = Some(self.out.configure(&h.format)?);
+                }
+                self.seek(start_ms);
+            }
+            return Ok(());
+        }
+        let header = cur.header.unwrap();
+
+        // Device.
+        if !self.out.configured_for(&header.format) {
+            if self.written > 0 && self.device.is_some() {
+                self.draining = Some(AfterDrain::Continue);
+                return Ok(());
+            }
+            let device = self.out.configure(&header.format)?;
+            self.device = Some(device);
+            self.written = 0;
+            self.marks.clear();
+            self.refill = true;
+        }
+        let device = self.device.unwrap();
+        if self.marks.is_empty() {
+            let base = (cur.position - header.data_offset) / header.format.frame_bytes() * 1000 / header.format.frame_rate();
+            self.marks.push_back(Mark {
+                frame: 0,
+                track: cur.track.clone(),
+                base_ms: base,
+                rate: u64::from(device.rate),
+                duration_ms: header.duration_ms().or(cur.track.duration_hint_ms),
+                format: header.format,
+            });
+        }
+
+        // Margin before (re)starting the device.
+        if self.refill {
+            let want = (header.format.byte_rate() * self.options.prebuffer_ms / 1000) as usize;
+            if !cur.source.wait_for(want, Duration::from_millis(20)) {
+                return Ok(());
+            }
+            self.refill = false;
+        }
+
+        // Prefetch: open the queued resource once the current one has fully arrived.
+        if cur.source.finished() {
+            if let Some(q) = &mut self.queued {
+                if q.source.is_none() {
+                    q.source = Some(Source::open(&q.track.uri, 0, 1 << 20, self.options.source));
+                }
+            }
+        }
+
+        // Read and pack.
+        let group_bytes = (device.group * header.format.frame_bytes()) as usize;
+        let limit = header.data_len.map(|l| header.data_offset + l);
+        let mut max = (device.rate as usize / 50).max(1) * group_bytes; // about 20 ms
+        if let Some(end) = limit {
+            max = max.min(end.saturating_sub(cur.position) as usize);
+        }
+        let before = self.carry.len();
+        let chunk = if max == 0 { Chunk::End } else { cur.source.read(&mut self.carry, max) };
+        match chunk {
+            Chunk::Data => {
+                let got = &self.carry[before..];
+                cur.position += got.len() as u64;
+                if let Some(g) = &mut self.guard {
+                    if let Err(ch) = g.check(got) {
+                        return Err(format!(
+                            "invalid DSD from the server: channel {} is constant 0x00 (not audio); refusing to play it",
+                            ch + 1
+                        ));
+                    }
+                }
+                let whole = self.carry.len() - self.carry.len() % group_bytes;
+                self.packed.clear();
+                pack::pack(&self.carry[..whole], &header.format, &device, &mut self.packed);
+                self.carry.drain(..whole);
+                std::mem::swap(&mut self.pending, &mut self.packed);
+                self.flush()
+            }
+            Chunk::Pending => {
+                cur.source.wait_for(group_bytes, Duration::from_millis(10));
+                Ok(())
+            }
+            Chunk::Failed(e) => {
+                if self.written > 0 {
+                    eprintln!("sutge-renderer: {e}");
+                    self.draining = Some(AfterDrain::Stop { error: Some(e) });
+                    Ok(())
+                } else {
+                    Err(e)
+                }
+            }
+            Chunk::End => self.end_of_track(header, device),
+        }
+    }
+
+    fn end_of_track(&mut self, header: Header, device: DeviceFormat) -> Result<(), String> {
+        // Complete a final DSD word with DSD silence; PCM tails are whole frames.
+        if !self.carry.is_empty() {
+            if header.format.is_dsd() && self.carry.len() % usize::from(header.format.channels) == 0 {
+                let group_bytes = (device.group * header.format.frame_bytes()) as usize;
+                self.carry.resize(group_bytes, 0x69);
+                self.packed.clear();
+                pack::pack(&self.carry, &header.format, &device, &mut self.packed);
+                std::mem::swap(&mut self.pending, &mut self.packed);
+            }
+            self.carry.clear();
+            if !self.pending.is_empty() {
+                return Ok(());
+            }
+        }
+        let Some(queued) = self.queued.take() else {
+            self.current = None;
+            self.draining = Some(AfterDrain::Stop { error: None });
+            return Ok(());
+        };
+        let source = queued.source.unwrap_or_else(|| Source::open(&queued.track.uri, 0, 1 << 20, self.options.source));
+        self.current = Some(Current { track: queued.track, source, header: None, position: 0, start_ms: 0 });
+        self.chained = true;
+        Ok(())
+    }
+
+    fn flush(&mut self) -> Result<(), String> {
+        let frame = self.device.map_or(1, |d| d.frame_bytes) as usize;
+        match self.out.write(&self.pending)? {
+            Written::Underrun => {
+                self.status.lock().unwrap().underruns += 1;
+                eprintln!("sutge-renderer: underrun; refilling {} ms before restarting", self.options.prebuffer_ms);
+                self.refill = true;
+            }
+            Written::Frames(0) => self.out.wait(20),
+            Written::Frames(n) => {
+                self.pending.drain(..n as usize * frame);
+                self.written += n;
+                if self.status.lock().unwrap().state == PlayState::Transitioning {
+                    self.set_state(PlayState::Playing);
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Parse and consume the current track's header. `Ok(None)`: not complete yet.
+fn read_header(cur: &mut Current) -> Result<Option<Header>, String> {
+    let prefix = cur.source.peek(1 << 20);
+    match format::parse(&prefix).map_err(|e| format!("{}: {e}", cur.track.uri))? {
+        Some(h) => {
+            let mut skip = Vec::new();
+            while (skip.len() as u64) < h.data_offset {
+                let want = h.data_offset as usize - skip.len();
+                match cur.source.read(&mut skip, want) {
+                    Chunk::Data => {}
+                    _ => return Err(format!("{}: stream ended inside its header", cur.track.uri)),
+                }
+            }
+            cur.position = h.data_offset;
+            cur.header = Some(h);
+            cur.source.set_capacity(sane_capacity(&h.format));
+            Ok(Some(h))
+        }
+        None => {
+            if cur.source.finished() && cur.source.buffered() == prefix.len() {
+                return match cur.source.read(&mut Vec::new(), 1) {
+                    Chunk::Failed(e) => Err(e),
+                    _ => Err(format!("{}: no WAV or DFF header", cur.track.uri)),
+                };
+            }
+            cur.source.wait_for(prefix.len() + 1, Duration::from_millis(20));
+            Ok(None)
+        }
+    }
+}

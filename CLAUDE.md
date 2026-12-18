@@ -21,6 +21,13 @@ requirement (`A-…`) and has a test.
 
 - `main` is the only branch. Commits use the noreply identity of tinker-net.
 - Build and test: `cargo build --release` and `cargo test`. Rust 1.85 (Debian package).
+  `tools/upnp_smoke.py target/release/sutge-renderer` checks the UPnP side of the
+  real binary on port 49299 without playing audio (no DAC, no mixer).
+- Layout: `format` (WAV/DFF headers), `pack` (container layout for the DAC, DSD
+  guard), `alsa` (libasound FFI), `http` + `source` (streaming client with exact
+  byte resume), `player` (engine thread), `transport` (AVTransport,
+  RenderingControl, ConnectionManager), `upnp/` (SSDP, device HTTP, SOAP, GENA),
+  `itest` (end-to-end tests with a memory DAC). `dist/` holds the config and unit.
 - Dependencies: as few as possible. The UPnP stack (SSDP, HTTP, SOAP, GENA) and
   the WAV/DFF readers are written here, with no inherited code. libasound is
   used through its C API.

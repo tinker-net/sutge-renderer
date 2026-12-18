@@ -1,0 +1,25 @@
+[Unit]
+Description=sutge-renderer, UPnP renderer for Audirvana
+Wants=network-online.target sound.target
+After=network-online.target sound.target
+Conflicts=sutge-render.service gmrender-audirvana.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/sutge-renderer --config /etc/sutge-renderer.conf
+User=dietpi
+Group=audio
+SupplementaryGroups=audio
+Restart=on-failure
+RestartSec=2
+# Audio thread priority without root.
+Nice=-10
+LimitRTPRIO=95
+LimitMEMLOCK=infinity
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
