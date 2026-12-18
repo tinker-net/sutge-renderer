@@ -1,0 +1,15 @@
+[package]
+name = "sutge-renderer"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "UPnP AV renderer built for Audirvāna: bit-perfect PCM and native DSD to ALSA hw:"
+publish = false
+
+[dependencies]
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

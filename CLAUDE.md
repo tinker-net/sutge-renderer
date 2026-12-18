@@ -1,0 +1,39 @@
+# CLAUDE.md
+
+sutge-renderer: a UPnP AV renderer written from scratch in Rust, made only to be
+Audirvāna's companion. It implements exactly what Audirvāna uses, nothing more.
+The specification is `docs/audirvana-spec.md`; every behaviour cites a
+requirement (`A-…`) and has a test.
+
+## System
+
+- Raspberry Pi 4 (1 GB), DietPi on Debian 13 (Trixie), arm64.
+- DAC Topping E30 II Lite, `hw:CARD=Lite,DEV=0`: PCM up to 768 kHz and native DSD
+  as `DSD_U32_BE` up to DSD512 (705600 words/s). Hardware mixer `E30 II Lite`, index 0.
+- Audirvāna 3.5.0 on Debian 13, i7-7700T, at 192.168.0.232. It serves audio from port 21871.
+- Live renderer today: Sutge-Render 0.3.0 (C++, `~/Sutge-Render`, service
+  `sutge-render`). The fallback is gmrender-audirvana (stopped). Only one
+  renderer can hold the DAC at a time.
+- Work as `dietpi` (group `audio`); `sudo` needs no password.
+- Captures and Audirvāna logs used for the spec are in `~/audirvana-capture`.
+
+## Repository
+
+- `main` is the only branch. Commits use the noreply identity of tinker-net.
+- Build and test: `cargo build --release` and `cargo test`. Rust 1.85 (Debian package).
+- Dependencies: as few as possible. The UPnP stack (SSDP, HTTP, SOAP, GENA) and
+  the WAV/DFF readers are written here, with no inherited code. libasound is
+  used through its C API.
+
+## Rules
+
+1. **Bit-perfect.** Samples reach the DAC unchanged: no format conversion,
+   dither, mixing or effects. Output goes straight to `hw:`, never `plughw:`,
+   `default`, dmix or PulseAudio/PipeWire.
+2. **No resampling.** The source rate and bit depth are kept. DSD goes out as
+   native DSD (no DoP, no conversion to PCM).
+3. **No software volume.** Volume is only the DAC's hardware mixer.
+4. **Do not touch the live service without asking.** Ask before
+   `systemctl start/stop/restart/enable/disable` or opening the DAC directly,
+   unless the user has authorised it for the task in hand. Reading state
+   (`systemctl status`, `journalctl`, `/proc/asound`) is allowed.
