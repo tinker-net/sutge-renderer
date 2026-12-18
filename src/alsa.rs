@@ -385,7 +385,8 @@ impl Mixer {
         // SAFETY: standard mixer setup; every pointer is checked before use.
         unsafe {
             check("opening mixer", snd_mixer_open(&mut handle, 0))?;
-            let mixer = Mixer { handle, elem: ptr::null_mut() };
+            // Owns the handle from here on, so every early return closes it.
+            let mut mixer = Mixer { handle, elem: ptr::null_mut() };
             check("attaching mixer", snd_mixer_attach(handle, card.as_ptr()))?;
             check("registering mixer", snd_mixer_selem_register(handle, ptr::null_mut(), ptr::null_mut()))?;
             check("loading mixer", snd_mixer_load(handle))?;
@@ -398,7 +399,8 @@ impl Mixer {
             if elem.is_null() {
                 return Err(format!("mixer control '{control}',{index} not found"));
             }
-            Ok(Mixer { elem, ..mixer })
+            mixer.elem = elem;
+            Ok(mixer)
         }
     }
 
