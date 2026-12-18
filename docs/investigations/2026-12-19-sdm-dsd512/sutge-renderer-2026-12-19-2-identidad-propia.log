@@ -1,0 +1,10 @@
+00:03:31.488 sutge-renderer 0.1.0: 'Sutge Renderer' uuid:f546ddce-32d8-5847-a7e3-b622b8b9b4aa at http://192.168.0.186:49200/description.xml, output hw:CARD=Lite,DEV=0
+00:05:58.373 SetPlayMode NewPlayMode=NORMAL
+00:05:59.890 SetAVTransportURI CurrentURI=http://192.168.0.232:21871/audirvana/z17/audio_f_0.dff CurrentURIMetaData=<943 bytes>
+00:05:59.890 player: stop
+00:05:59.891 Play Speed=1
+00:05:59.891 player: play http://192.168.0.232:21871/audirvana/z17/audio_f_0.dff from 0 ms
+00:05:59.893 GET audio_f_0.dff from byte 0: HTTP 200, length Some(938366850)
+00:05:59.910 DSD512 (22579200 Hz) 2 ch -> DSD_U32_BE @ 705600 Hz, buffer 155232 frames, period 14112
+00:07:28.789 Pause 
+00:07:28.791 player: pause

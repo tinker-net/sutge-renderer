@@ -1,0 +1,15 @@
+sutge-renderer 0.1.0: 'Sutge Renderer' uuid:f546ddce-32d8-5847-a7e3-b622b8b9b4aa at http://192.168.0.186:49200/description.xml, output hw:CARD=Lite,DEV=0
+sutge-renderer: PCM 192000 Hz 24-bit 2 ch -> S32_LE @ 192000 Hz, buffer 42240 frames, period 3840
+sutge-renderer: PCM 192000 Hz 24-bit 2 ch -> S32_LE @ 192000 Hz, buffer 42240 frames, period 3840
+sutge-renderer: DSD64 (2822400 Hz) 2 ch -> DSD_U32_BE @ 88200 Hz, buffer 19404 frames, period 1764
+sutge-renderer: DSD64 (2822400 Hz) 2 ch -> DSD_U32_BE @ 88200 Hz, buffer 19404 frames, period 1764
+sutge-renderer: DSD64 (2822400 Hz) 2 ch -> DSD_U32_BE @ 88200 Hz, buffer 19404 frames, period 1764
+sutge-renderer: PCM 44100 Hz 24-bit 2 ch -> S32_LE @ 44100 Hz, buffer 9702 frames, period 882
+sutge-renderer: PCM 44100 Hz 24-bit 2 ch -> S32_LE @ 44100 Hz, buffer 9702 frames, period 882
+sutge-renderer: PCM 44100 Hz 16-bit 2 ch -> S32_LE @ 44100 Hz, buffer 9702 frames, period 882
+sutge-renderer: DSD512 (22579200 Hz) 2 ch -> DSD_U32_BE @ 705600 Hz, buffer 155232 frames, period 14112
+sutge-renderer: Connection reset by peer (os error 104); resuming at byte 191941618
+sutge-renderer: DSD512 (22579200 Hz) 2 ch -> DSD_U32_BE @ 705600 Hz, buffer 155232 frames, period 14112
+sutge-renderer: DSD512 (22579200 Hz) 2 ch -> DSD_U32_BE @ 705600 Hz, buffer 155232 frames, period 14112
+sutge-renderer: underrun; refilling 1000 ms before restarting
+sutge-renderer: underrun; refilling 1000 ms before restarting
