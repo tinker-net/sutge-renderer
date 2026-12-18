@@ -498,3 +498,20 @@ fn missing_resource_is_an_error() {
     assert!(s.error.as_deref().unwrap_or("").contains("404"), "{s:?}");
 }
 
+
+#[test]
+fn same_track_queued_twice_counts_as_an_advance() {
+    // Very short tracks at high speed: the whole first track can play before any
+    // position report, and the URI does not change. The advance must still show.
+    let (f, p) = wav(44_100, 16, 0.3, 13);
+    let server = Server::start(vec![("a.wav", plain(f))]);
+    let h = harness(50.0);
+    h.commands.send(Command::Play { track: track(server.url("a.wav")), start_ms: 0 }).unwrap();
+    h.commands.send(Command::SetNext(Some(track(server.url("a.wav"))))).unwrap();
+    let s = h.wait_end();
+    assert!(s.ended, "{s:?}");
+    assert_eq!(s.advanced, 1);
+    let mut expected = widen16(&p);
+    expected.extend(widen16(&p));
+    assert!(h.heard() == expected);
+}

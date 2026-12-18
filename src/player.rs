@@ -141,6 +141,8 @@ struct Queued {
 }
 
 struct Mark {
+    /// Which track session this is; a new one for every track started or chained.
+    generation: u64,
     frame: u64,
     track: Track,
     base_ms: u64,
@@ -173,7 +175,9 @@ struct Engine<O: Output> {
     draining: Option<AfterDrain>,
     guard: Option<DsdGuard>,
     last_report: Instant,
-    reported_track: Option<String>,
+    /// Generation of the track last reported as current.
+    reported: u64,
+    generation: u64,
     /// The current track follows another one in the same session.
     chained: bool,
 }
@@ -201,7 +205,8 @@ pub fn spawn<O: Output + 'static>(out: O, options: PlayerOptions, commands: Rece
                 draining: None,
                 guard: None,
                 last_report: Instant::now(),
-                reported_track: None,
+                reported: 0,
+                generation: 0,
                 chained: false,
             };
             engine.run(commands);
@@ -335,7 +340,8 @@ impl<O: Output> Engine<O> {
         s.error = None;
         s.ended = false;
         drop(s);
-        self.reported_track = None;
+        self.generation += 1;
+        self.reported = self.generation;
         (self.notify)();
     }
 
@@ -359,7 +365,7 @@ impl<O: Output> Engine<O> {
         self.written = 0;
         self.marks.clear();
         self.draining = None;
-        self.marks.push_back(Mark { frame: 0, track, base_ms: actual_ms, rate: self.device.map_or(1, |d| u64::from(d.rate)), duration_ms: duration, format: header.format });
+        self.marks.push_back(Mark { generation: self.generation, frame: 0, track, base_ms: actual_ms, rate: self.device.map_or(1, |d| u64::from(d.rate)), duration_ms: duration, format: header.format });
         if let Some(q) = &mut self.queued {
             q.source = None;
         }
@@ -433,24 +439,19 @@ impl<O: Output> Engine<O> {
             self.marks.pop_front();
         }
         let Some((mark, ms)) = self.position_at(played) else { return };
-        let changed = self.reported_track.as_deref() != Some(mark.track.uri.as_str());
+        let advanced = mark.generation > self.reported;
         let mut s = self.status.lock().unwrap();
         s.position_ms = ms;
         s.duration_ms = mark.duration_ms;
         s.format = Some(mark.format);
-        let advanced = changed && self.reported_track.is_some();
-        if changed {
+        if advanced {
             s.track = Some(mark.track.clone());
-            if advanced {
-                s.advanced += 1;
-            }
+            s.advanced += mark.generation - self.reported;
+            self.reported = mark.generation;
         }
         drop(s);
-        if changed {
-            self.reported_track = Some(mark.track.uri);
-            if advanced {
-                (self.notify)();
-            }
+        if advanced {
+            (self.notify)();
         }
     }
 
@@ -497,6 +498,7 @@ impl<O: Output> Engine<O> {
             if std::mem::take(&mut self.chained) && self.out.configured_for(&h.format) {
                 // Same format as the track before: chain without a gap.
                 self.marks.push_back(Mark {
+                    generation: self.generation,
                     frame: self.written,
                     track: track.clone(),
                     base_ms: 0,
@@ -531,6 +533,7 @@ impl<O: Output> Engine<O> {
         if self.marks.is_empty() {
             let base = (cur.position - header.data_offset) / header.format.frame_bytes() * 1000 / header.format.frame_rate();
             self.marks.push_back(Mark {
+                generation: self.generation,
                 frame: 0,
                 track: cur.track.clone(),
                 base_ms: base,
@@ -625,6 +628,7 @@ impl<O: Output> Engine<O> {
         };
         let source = queued.source.unwrap_or_else(|| Source::open(&queued.track.uri, 0, 1 << 20, self.options.source));
         self.current = Some(Current { track: queued.track, source, header: None, position: 0, start_ms: 0 });
+        self.generation += 1;
         self.chained = true;
         Ok(())
     }
