@@ -1,6 +1,8 @@
 //! sutge-renderer: a UPnP AV MediaRenderer built only for Audirvāna.
 //! The behaviour it implements is specified in docs/audirvana-spec.md.
 
+#[macro_use]
+mod log;
 mod alsa;
 mod config;
 mod format;
@@ -82,7 +84,7 @@ fn main() {
         }
     }
     if let Err(e) = run(&path) {
-        eprintln!("sutge-renderer: {e}");
+        log!("{e}");
         std::process::exit(1);
     }
 }
@@ -132,12 +134,12 @@ fn run(path: &std::path::Path) -> Result<(), String> {
     let ssdp = Arc::new(Ssdp { uuid: uuid.clone(), location: location.clone(), address });
     let stop = Arc::new(AtomicBool::new(false));
     let discovery = ssdp.run(Arc::clone(&stop)).map_err(|e| format!("starting SSDP: {e}"))?;
-    eprintln!("sutge-renderer {}: '{}' uuid:{uuid} at {location}, output {}", env!("CARGO_PKG_VERSION"), config.name, config.device);
+    log!("sutge-renderer {}: '{}' uuid:{uuid} at {location}, output {}", env!("CARGO_PKG_VERSION"), config.name, config.device);
 
     while !STOP.load(Ordering::Relaxed) {
         std::thread::sleep(Duration::from_millis(200));
     }
-    eprintln!("sutge-renderer: stopping");
+    log!("stopping");
     stop.store(true, Ordering::Relaxed);
     let _ = discovery.join();
     Ok(())

@@ -40,8 +40,8 @@ impl Output for AlsaOutput {
     }
     fn configure(&mut self, source: &Format) -> Result<DeviceFormat, String> {
         let f = self.pcm.configure(source, &self.settings)?;
-        eprintln!(
-            "sutge-renderer: {source} -> {} @ {} Hz, buffer {} frames, period {}",
+        log!(
+            "{source} -> {} @ {} Hz, buffer {} frames, period {}",
             pack::alsa_format::name(f.alsa),
             f.rate,
             self.pcm.buffer_frames,
@@ -249,6 +249,15 @@ impl<O: Output> Engine<O> {
     }
 
     fn apply(&mut self, command: Command) {
+        match &command {
+            Command::Play { track, start_ms } => log!("player: play {} from {start_ms} ms", track.uri),
+            Command::SetNext(t) => log!("player: next = {}", t.as_ref().map_or("none", |t| t.uri.as_str())),
+            Command::Pause => log!("player: pause"),
+            Command::Resume => log!("player: resume"),
+            Command::Stop => log!("player: stop"),
+            Command::Seek(ms) => log!("player: seek to {ms} ms"),
+            Command::Skip => log!("player: skip to next"),
+        }
         match command {
             Command::Play { track, start_ms } => self.start(track, start_ms),
             Command::SetNext(track) => {
@@ -387,7 +396,7 @@ impl<O: Output> Engine<O> {
     }
 
     fn fail(&mut self, error: String) {
-        eprintln!("sutge-renderer: playback stopped: {error}");
+        log!("playback stopped: {error}");
         self.halt();
         let mut s = self.status.lock().unwrap();
         s.state = PlayState::Stopped;
@@ -445,6 +454,7 @@ impl<O: Output> Engine<O> {
         s.duration_ms = mark.duration_ms;
         s.format = Some(mark.format);
         if advanced {
+            log!("player: now playing {} (gapless)", mark.track.uri);
             s.track = Some(mark.track.clone());
             s.advanced += mark.generation - self.reported;
             self.reported = mark.generation;
@@ -469,6 +479,7 @@ impl<O: Output> Engine<O> {
             self.marks.clear();
             match after {
                 AfterDrain::Stop { error } => {
+                    log!("player: played to the end{}", error.as_ref().map_or(String::new(), |e| format!(" after an error: {e}")));
                     self.halt();
                     let mut s = self.status.lock().unwrap();
                     s.state = PlayState::Stopped;
@@ -595,7 +606,7 @@ impl<O: Output> Engine<O> {
             }
             Chunk::Failed(e) => {
                 if self.written > 0 {
-                    eprintln!("sutge-renderer: {e}");
+                    log!("{e}");
                     self.draining = Some(AfterDrain::Stop { error: Some(e) });
                     Ok(())
                 } else {
@@ -638,7 +649,13 @@ impl<O: Output> Engine<O> {
         match self.out.write(&self.pending)? {
             Written::Underrun => {
                 self.status.lock().unwrap().underruns += 1;
-                eprintln!("sutge-renderer: underrun; refilling {} ms before restarting", self.options.prebuffer_ms);
+                let (buffered, done) = self.current.as_ref().map_or((0, true), |c| (c.source.buffered(), c.source.finished()));
+                log!(
+                    "underrun: {} bytes waiting from the network{}; refilling {} ms before restarting",
+                    buffered,
+                    if done { " (download finished)" } else { "" },
+                    self.options.prebuffer_ms
+                );
                 self.refill = true;
             }
             Written::Frames(0) => self.out.wait(20),

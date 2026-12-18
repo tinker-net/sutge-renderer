@@ -370,7 +370,7 @@ impl Renderer {
     fn mixer(&self) -> Result<Mixer, Reply> {
         let Some(control) = &self.mixer.control else { return Err(Reply::Fault(501, "No hardware volume control configured")) };
         Mixer::open(&self.mixer.device, control, self.mixer.index).map_err(|e| {
-            eprintln!("sutge-renderer: {e}");
+            log!("{e}");
             Reply::Fault(501, "Hardware volume control unavailable")
         })
     }

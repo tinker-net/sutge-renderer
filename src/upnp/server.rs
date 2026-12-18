@@ -25,7 +25,7 @@ pub fn serve(listener: TcpListener, device: Arc<Device>, renderer: Arc<Renderer>
                 let _ = std::thread::Builder::new().name("http-conn".into()).spawn(move || {
                     if let Err(e) = handle(stream, &device, &renderer, &events) {
                         if e.kind() != std::io::ErrorKind::UnexpectedEof {
-                            eprintln!("sutge-renderer: HTTP request failed: {e}");
+                            log!("HTTP request failed: {e}");
                         }
                     }
                 });
@@ -83,7 +83,7 @@ fn control(stream: &mut TcpStream, head: &Head, body: &[u8], service: Service, r
     let action = match soap::parse(&text) {
         Ok(a) => a,
         Err(e) => {
-            eprintln!("sutge-renderer: bad SOAP request: {e}");
+            log!("bad SOAP request: {e}");
             return reply(stream, "500 Internal Server Error", &xml, soap::fault(401, "Invalid Action").as_bytes());
         }
     };
@@ -94,6 +94,19 @@ fn control(stream: &mut TcpStream, head: &Head, body: &[u8], service: Service, r
             return reply(stream, "500 Internal Server Error", &xml, soap::fault(401, "Invalid Action").as_bytes());
         }
     }
+    const POLLS: [&str; 9] = [
+        "GetPositionInfo", "GetTransportInfo", "GetMediaInfo", "GetCurrentTransportActions",
+        "GetVolume", "GetVolumeDB", "GetVolumeDBRange", "GetMute", "GetProtocolInfo",
+    ];
+    if !POLLS.contains(&action.name.as_str()) {
+        let args: Vec<String> = action
+            .args
+            .iter()
+            .filter(|(k, _)| k != "InstanceID" && k != "Channel")
+            .map(|(k, v)| if k.ends_with("MetaData") { format!("{k}=<{} bytes>", v.len()) } else { format!("{k}={v}") })
+            .collect();
+        log!("{} {}", action.name, args.join(" "));
+    }
     match renderer.handle(service, &action) {
         Reply::Ok(values) => {
             let pairs: Vec<(&str, String)> = values.into_iter().collect();
@@ -101,7 +114,7 @@ fn control(stream: &mut TcpStream, head: &Head, body: &[u8], service: Service, r
         }
         Reply::Fault(code, text) => {
             if action.name != "GetPositionInfo" {
-                eprintln!("sutge-renderer: {} -> {code} {text}", action.name);
+                log!("{} -> {code} {text}", action.name);
             }
             reply(stream, "500 Internal Server Error", &xml, soap::fault(code, text).as_bytes())
         }

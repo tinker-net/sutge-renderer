@@ -156,6 +156,7 @@ fn fetch_inner(shared: &Shared, uri: &str, start: u64, options: SourceOptions) -
         }
         let attempt = (|| -> Result<bool, String> {
             let mut response = http::get(&url, (next > 0).then_some(next), options.stall).map_err(|e| format!("{uri}: {e}"))?;
+            log!("GET {} from byte {next}: HTTP {}, length {:?}", short(uri), response.status, response.content_length());
             {
                 let mut s = shared.state.lock().unwrap();
                 if s.cancelled {
@@ -218,6 +219,15 @@ fn fetch_inner(shared: &Shared, uri: &str, start: u64, options: SourceOptions) -
             }
         })();
         let complete = end.is_some_and(|e| next >= e);
+        if !shared.state.lock().unwrap().cancelled {
+            match &attempt {
+                Ok(_) => log!("{}: response closed at byte {next}{}", short(uri), if complete { " (complete)" } else { "" }),
+                Err(e) => log!("{}: response failed at byte {next}: {e}", short(uri)),
+            }
+        } else {
+            log!("{}: dropped at byte {next}", short(uri));
+            return Ok(());
+        }
         match attempt {
             Ok(_) if complete => return Ok(()),
             Ok(got) => {
@@ -240,7 +250,7 @@ fn fetch_inner(shared: &Shared, uri: &str, start: u64, options: SourceOptions) -
                 if failures > options.retries {
                     return Err(e);
                 }
-                eprintln!("sutge-renderer: {e}; resuming at byte {next}");
+                log!("{e}; resuming at byte {next}");
             }
         }
         if failures > options.retries {
@@ -248,4 +258,9 @@ fn fetch_inner(shared: &Shared, uri: &str, start: u64, options: SourceOptions) -
         }
         thread::sleep(Duration::from_millis(100 * u64::from(failures.saturating_sub(1))));
     }
+}
+
+/// The part of an Audirvāna URL that identifies the stream.
+fn short(uri: &str) -> &str {
+    uri.rsplit_once('/').map_or(uri, |(_, last)| last)
 }
