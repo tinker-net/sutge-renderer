@@ -1,0 +1,142 @@
+2026-12-19T00:23:44+01:00 HWW-RPiDSK systemd[1]: Started sutge-renderer-test.service - [systemd-run] /home/dietpi/sutge-renderer/target/release/sutge-renderer --config /home/dietpi/sutge-renderer-test.conf.
+2026-12-19T00:23:44+01:00 HWW-RPiDSK sutge-renderer[37244]: sutge-renderer 0.1.0: 'Sutge Renderer' uuid:f546ddce-32d8-5847-a7e3-b622b8b9b4aa at http://192.168.0.186:49200/description.xml, output hw:CARD=Lite,DEV=0
+2026-12-19T00:25:27+01:00 HWW-RPiDSK sutge-renderer[37244]: SetPlayMode NewPlayMode=NORMAL
+2026-12-19T00:25:28+01:00 HWW-RPiDSK sutge-renderer[37244]: SetAVTransportURI CurrentURI=http://192.168.0.232:21871/audirvana/z20/audio_f_0.wav CurrentURIMetaData=<705 bytes>
+2026-12-19T00:25:28+01:00 HWW-RPiDSK sutge-renderer[37244]: player: stop
+2026-12-19T00:25:28+01:00 HWW-RPiDSK sutge-renderer[37244]: Play Speed=1
+2026-12-19T00:25:28+01:00 HWW-RPiDSK sutge-renderer[37244]: player: play http://192.168.0.232:21871/audirvana/z20/audio_f_0.wav from 0 ms
+2026-12-19T00:25:28+01:00 HWW-RPiDSK sutge-renderer[37244]: GET audio_f_0.wav from byte 0: HTTP 200, length Some(2147467300)
+2026-12-19T00:25:28+01:00 HWW-RPiDSK sutge-renderer[37244]: PCM 352800 Hz 32-bit 2 ch -> S32_LE @ 352800 Hz, buffer 77616 frames, period 7056
+2026-12-19T00:25:28+01:00 HWW-RPiDSK sutge-renderer[37244]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z20/audio_f_1.wav NextURIMetaData=<705 bytes>
+2026-12-19T00:25:28+01:00 HWW-RPiDSK sutge-renderer[37244]: player: next = http://192.168.0.232:21871/audirvana/z20/audio_f_1.wav
+2026-12-19T00:26:53+01:00 HWW-RPiDSK sutge-renderer[37244]: SetVolume DesiredVolume=31
+2026-12-19T00:26:53+01:00 HWW-RPiDSK sutge-renderer[37244]: SetVolume DesiredVolume=31
+2026-12-19T00:26:54+01:00 HWW-RPiDSK sutge-renderer[37244]: SetVolume DesiredVolume=37
+2026-12-19T00:26:54+01:00 HWW-RPiDSK sutge-renderer[37244]: SetVolume DesiredVolume=44
+2026-12-19T00:26:54+01:00 HWW-RPiDSK sutge-renderer[37244]: SetVolume DesiredVolume=52
+2026-12-19T00:26:55+01:00 HWW-RPiDSK sutge-renderer[37244]: SetVolume DesiredVolume=62
+2026-12-19T00:26:55+01:00 HWW-RPiDSK sutge-renderer[37244]: SetVolume DesiredVolume=74
+2026-12-19T00:26:55+01:00 HWW-RPiDSK sutge-renderer[37244]: SetVolume DesiredVolume=87
+2026-12-19T00:26:55+01:00 HWW-RPiDSK sutge-renderer[37244]: SetVolumeDB DesiredVolume=-4096
+2026-12-19T00:26:56+01:00 HWW-RPiDSK sutge-renderer[37244]: SetVolume DesiredVolume=94
+2026-12-19T00:26:56+01:00 HWW-RPiDSK sutge-renderer[37244]: SetVolume DesiredVolume=95
+2026-12-19T00:26:57+01:00 HWW-RPiDSK sutge-renderer[37244]: SetVolume DesiredVolume=97
+2026-12-19T00:26:57+01:00 HWW-RPiDSK sutge-renderer[37244]: SetVolume DesiredVolume=98
+2026-12-19T00:26:57+01:00 HWW-RPiDSK sutge-renderer[37244]: SetVolume DesiredVolume=100
+2026-12-19T00:26:57+01:00 HWW-RPiDSK sutge-renderer[37244]: SetVolume DesiredVolume=100
+2026-12-19T00:38:06+01:00 HWW-RPiDSK sutge-renderer[37244]: audio_f_0.wav: response closed at byte 2147467300 (complete)
+2026-12-19T00:38:06+01:00 HWW-RPiDSK sutge-renderer[37244]: GET audio_f_1.wav from byte 0: HTTP 200, length Some(2147467300)
+2026-12-19T00:38:09+01:00 HWW-RPiDSK sutge-renderer[37244]: player: now playing http://192.168.0.232:21871/audirvana/z20/audio_f_1.wav (gapless)
+2026-12-19T00:38:09+01:00 HWW-RPiDSK sutge-renderer[37244]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z20/audio_f_3.wav NextURIMetaData=<705 bytes>
+2026-12-19T00:38:09+01:00 HWW-RPiDSK sutge-renderer[37244]: player: next = http://192.168.0.232:21871/audirvana/z20/audio_f_3.wav
+2026-12-19T00:50:46+01:00 HWW-RPiDSK sutge-renderer[37244]: audio_f_1.wav: response closed at byte 2147467300 (complete)
+2026-12-19T00:50:46+01:00 HWW-RPiDSK sutge-renderer[37244]: GET audio_f_3.wav from byte 0: HTTP 200, length Some(2147467300)
+2026-12-19T00:50:49+01:00 HWW-RPiDSK sutge-renderer[37244]: player: now playing http://192.168.0.232:21871/audirvana/z20/audio_f_3.wav (gapless)
+2026-12-19T00:50:49+01:00 HWW-RPiDSK sutge-renderer[37244]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z20/audio_f_5.wav NextURIMetaData=<705 bytes>
+2026-12-19T00:50:49+01:00 HWW-RPiDSK sutge-renderer[37244]: player: next = http://192.168.0.232:21871/audirvana/z20/audio_f_5.wav
+2026-12-19T01:03:27+01:00 HWW-RPiDSK sutge-renderer[37244]: audio_f_3.wav: response closed at byte 2147467300 (complete)
+2026-12-19T01:03:27+01:00 HWW-RPiDSK sutge-renderer[37244]: GET audio_f_5.wav from byte 0: HTTP 200, length Some(2147467300)
+2026-12-19T01:03:30+01:00 HWW-RPiDSK sutge-renderer[37244]: player: now playing http://192.168.0.232:21871/audirvana/z20/audio_f_5.wav (gapless)
+2026-12-19T01:03:30+01:00 HWW-RPiDSK sutge-renderer[37244]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z20/audio_f_7.wav NextURIMetaData=<705 bytes>
+2026-12-19T01:03:30+01:00 HWW-RPiDSK sutge-renderer[37244]: player: next = http://192.168.0.232:21871/audirvana/z20/audio_f_7.wav
+2026-12-19T01:16:07+01:00 HWW-RPiDSK sutge-renderer[37244]: audio_f_5.wav: response closed at byte 2147467300 (complete)
+2026-12-19T01:16:07+01:00 HWW-RPiDSK sutge-renderer[37244]: GET audio_f_7.wav from byte 0: HTTP 200, length Some(2147467300)
+2026-12-19T01:16:11+01:00 HWW-RPiDSK sutge-renderer[37244]: player: now playing http://192.168.0.232:21871/audirvana/z20/audio_f_7.wav (gapless)
+2026-12-19T01:16:11+01:00 HWW-RPiDSK sutge-renderer[37244]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z20/audio_f_9.wav NextURIMetaData=<705 bytes>
+2026-12-19T01:16:11+01:00 HWW-RPiDSK sutge-renderer[37244]: player: next = http://192.168.0.232:21871/audirvana/z20/audio_f_9.wav
+2026-12-19T01:18:55+01:00 HWW-RPiDSK sutge-renderer[37244]: Pause
+2026-12-19T01:18:55+01:00 HWW-RPiDSK sutge-renderer[37244]: player: pause
+2026-12-19T01:21:33+01:00 HWW-RPiDSK sutge-renderer[37244]: Play Speed=1
+2026-12-19T01:21:33+01:00 HWW-RPiDSK sutge-renderer[37244]: player: resume
+2026-12-19T01:31:26+01:00 HWW-RPiDSK sutge-renderer[37244]: audio_f_7.wav: response closed at byte 2147467300 (complete)
+2026-12-19T01:31:26+01:00 HWW-RPiDSK sutge-renderer[37244]: GET audio_f_9.wav from byte 0: HTTP 200, length Some(1277750228)
+2026-12-19T01:31:29+01:00 HWW-RPiDSK sutge-renderer[37244]: player: now playing http://192.168.0.232:21871/audirvana/z20/audio_f_9.wav (gapless)
+2026-12-19T01:31:29+01:00 HWW-RPiDSK sutge-renderer[37244]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z20/audio_f_11.wav NextURIMetaData=<689 bytes>
+2026-12-19T01:31:29+01:00 HWW-RPiDSK sutge-renderer[37244]: player: next = http://192.168.0.232:21871/audirvana/z20/audio_f_11.wav
+2026-12-19T01:38:58+01:00 HWW-RPiDSK sutge-renderer[37244]: audio_f_9.wav: response closed at byte 1277750228 (complete)
+2026-12-19T01:38:58+01:00 HWW-RPiDSK sutge-renderer[37244]: GET audio_f_11.wav from byte 0: HTTP 200, length Some(2147467300)
+2026-12-19T01:39:02+01:00 HWW-RPiDSK sutge-renderer[37244]: player: now playing http://192.168.0.232:21871/audirvana/z20/audio_f_11.wav (gapless)
+2026-12-19T01:39:02+01:00 HWW-RPiDSK sutge-renderer[37244]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z20/audio_f_12.wav NextURIMetaData=<689 bytes>
+2026-12-19T01:39:02+01:00 HWW-RPiDSK sutge-renderer[37244]: player: next = http://192.168.0.232:21871/audirvana/z20/audio_f_12.wav
+2026-12-19T01:39:07+01:00 HWW-RPiDSK sutge-renderer[37244]: Stop
+2026-12-19T01:39:07+01:00 HWW-RPiDSK sutge-renderer[37244]: player: stop
+2026-12-19T01:39:07+01:00 HWW-RPiDSK sutge-renderer[37244]: audio_f_11.wav: dropped at byte 25740332
+2026-12-19T01:39:07+01:00 HWW-RPiDSK sutge-renderer[37244]: SetAVTransportURI CurrentURI=http://192.168.0.232:21871/audirvana/z20/audio_f_15.wav CurrentURIMetaData=<703 bytes>
+2026-12-19T01:39:07+01:00 HWW-RPiDSK sutge-renderer[37244]: player: stop
+2026-12-19T01:39:07+01:00 HWW-RPiDSK sutge-renderer[37244]: Play Speed=1
+2026-12-19T01:39:07+01:00 HWW-RPiDSK sutge-renderer[37244]: player: play http://192.168.0.232:21871/audirvana/z20/audio_f_15.wav from 0 ms
+2026-12-19T01:39:07+01:00 HWW-RPiDSK sutge-renderer[37244]: GET audio_f_15.wav from byte 0: HTTP 200, length Some(2147467300)
+2026-12-19T01:39:08+01:00 HWW-RPiDSK sutge-renderer[37244]: PCM 352800 Hz 32-bit 2 ch -> S32_LE @ 352800 Hz, buffer 77616 frames, period 7056
+2026-12-19T01:39:08+01:00 HWW-RPiDSK sutge-renderer[37244]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z20/audio_f_16.wav NextURIMetaData=<703 bytes>
+2026-12-19T01:39:08+01:00 HWW-RPiDSK sutge-renderer[37244]: player: next = http://192.168.0.232:21871/audirvana/z20/audio_f_16.wav
+2026-12-19T01:39:12+01:00 HWW-RPiDSK sutge-renderer[37244]: Stop
+2026-12-19T01:39:12+01:00 HWW-RPiDSK sutge-renderer[37244]: player: stop
+2026-12-19T01:39:12+01:00 HWW-RPiDSK sutge-renderer[37244]: audio_f_15.wav: dropped at byte 21168044
+2026-12-19T01:39:12+01:00 HWW-RPiDSK sutge-renderer[37244]: SetAVTransportURI CurrentURI=http://192.168.0.232:21871/audirvana/z20/audio_f_19.wav CurrentURIMetaData=<703 bytes>
+2026-12-19T01:39:12+01:00 HWW-RPiDSK sutge-renderer[37244]: player: stop
+2026-12-19T01:39:12+01:00 HWW-RPiDSK sutge-renderer[37244]: Play Speed=1
+2026-12-19T01:39:12+01:00 HWW-RPiDSK sutge-renderer[37244]: player: play http://192.168.0.232:21871/audirvana/z20/audio_f_19.wav from 0 ms
+2026-12-19T01:39:12+01:00 HWW-RPiDSK sutge-renderer[37244]: GET audio_f_19.wav from byte 0: HTTP 200, length Some(2147467300)
+2026-12-19T01:39:12+01:00 HWW-RPiDSK sutge-renderer[37244]: PCM 352800 Hz 32-bit 2 ch -> S32_LE @ 352800 Hz, buffer 77616 frames, period 7056
+2026-12-19T01:39:12+01:00 HWW-RPiDSK sutge-renderer[37244]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z20/audio_f_20.wav NextURIMetaData=<703 bytes>
+2026-12-19T01:39:12+01:00 HWW-RPiDSK sutge-renderer[37244]: player: next = http://192.168.0.232:21871/audirvana/z20/audio_f_20.wav
+2026-12-19T01:39:14+01:00 HWW-RPiDSK sutge-renderer[37244]: Stop
+2026-12-19T01:39:14+01:00 HWW-RPiDSK sutge-renderer[37244]: player: stop
+2026-12-19T01:39:14+01:00 HWW-RPiDSK sutge-renderer[37244]: audio_f_19.wav: dropped at byte 14732972
+2026-12-19T01:39:14+01:00 HWW-RPiDSK sutge-renderer[37244]: SetAVTransportURI CurrentURI=http://192.168.0.232:21871/audirvana/z20/audio_f_23.wav CurrentURIMetaData=<700 bytes>
+2026-12-19T01:39:14+01:00 HWW-RPiDSK sutge-renderer[37244]: player: stop
+2026-12-19T01:39:14+01:00 HWW-RPiDSK sutge-renderer[37244]: Play Speed=1
+2026-12-19T01:39:14+01:00 HWW-RPiDSK sutge-renderer[37244]: player: play http://192.168.0.232:21871/audirvana/z20/audio_f_23.wav from 0 ms
+2026-12-19T01:39:14+01:00 HWW-RPiDSK sutge-renderer[37244]: GET audio_f_23.wav from byte 0: HTTP 200, length Some(2147467300)
+2026-12-19T01:39:14+01:00 HWW-RPiDSK sutge-renderer[37244]: PCM 352800 Hz 32-bit 2 ch -> S32_LE @ 352800 Hz, buffer 77616 frames, period 7056
+2026-12-19T01:39:15+01:00 HWW-RPiDSK sutge-renderer[37244]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z20/audio_f_24.wav NextURIMetaData=<700 bytes>
+2026-12-19T01:39:15+01:00 HWW-RPiDSK sutge-renderer[37244]: player: next = http://192.168.0.232:21871/audirvana/z20/audio_f_24.wav
+2026-12-19T01:39:24+01:00 HWW-RPiDSK sutge-renderer[37244]: Stop
+2026-12-19T01:39:24+01:00 HWW-RPiDSK sutge-renderer[37244]: player: stop
+2026-12-19T01:39:24+01:00 HWW-RPiDSK sutge-renderer[37244]: audio_f_23.wav: dropped at byte 36126764
+2026-12-19T01:39:24+01:00 HWW-RPiDSK sutge-renderer[37244]: SetAVTransportURI CurrentURI=http://192.168.0.232:21871/audirvana/z20/audio_f_27.wav CurrentURIMetaData=<696 bytes>
+2026-12-19T01:39:24+01:00 HWW-RPiDSK sutge-renderer[37244]: player: stop
+2026-12-19T01:39:24+01:00 HWW-RPiDSK sutge-renderer[37244]: Play Speed=1
+2026-12-19T01:39:24+01:00 HWW-RPiDSK sutge-renderer[37244]: player: play http://192.168.0.232:21871/audirvana/z20/audio_f_27.wav from 0 ms
+2026-12-19T01:39:24+01:00 HWW-RPiDSK sutge-renderer[37244]: GET audio_f_27.wav from byte 0: HTTP 200, length Some(2147467300)
+2026-12-19T01:39:24+01:00 HWW-RPiDSK sutge-renderer[37244]: PCM 352800 Hz 32-bit 2 ch -> S32_LE @ 352800 Hz, buffer 77616 frames, period 7056
+2026-12-19T01:39:25+01:00 HWW-RPiDSK sutge-renderer[37244]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z20/audio_f_28.wav NextURIMetaData=<696 bytes>
+2026-12-19T01:39:25+01:00 HWW-RPiDSK sutge-renderer[37244]: player: next = http://192.168.0.232:21871/audirvana/z20/audio_f_28.wav
+2026-12-19T01:52:02+01:00 HWW-RPiDSK sutge-renderer[37244]: audio_f_27.wav: response closed at byte 2147467300 (complete)
+2026-12-19T01:52:02+01:00 HWW-RPiDSK sutge-renderer[37244]: GET audio_f_28.wav from byte 0: HTTP 200, length Some(2147467300)
+2026-12-19T01:52:06+01:00 HWW-RPiDSK sutge-renderer[37244]: player: now playing http://192.168.0.232:21871/audirvana/z20/audio_f_28.wav (gapless)
+2026-12-19T01:52:06+01:00 HWW-RPiDSK sutge-renderer[37244]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z20/audio_f_30.wav NextURIMetaData=<696 bytes>
+2026-12-19T01:52:06+01:00 HWW-RPiDSK sutge-renderer[37244]: player: next = http://192.168.0.232:21871/audirvana/z20/audio_f_30.wav
+2026-12-19T02:04:43+01:00 HWW-RPiDSK sutge-renderer[37244]: audio_f_28.wav: response closed at byte 2147467300 (complete)
+2026-12-19T02:04:43+01:00 HWW-RPiDSK sutge-renderer[37244]: GET audio_f_30.wav from byte 0: HTTP 200, length Some(2147467300)
+2026-12-19T02:04:46+01:00 HWW-RPiDSK sutge-renderer[37244]: player: now playing http://192.168.0.232:21871/audirvana/z20/audio_f_30.wav (gapless)
+2026-12-19T02:04:46+01:00 HWW-RPiDSK sutge-renderer[37244]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z20/audio_f_32.wav NextURIMetaData=<696 bytes>
+2026-12-19T02:04:46+01:00 HWW-RPiDSK sutge-renderer[37244]: player: next = http://192.168.0.232:21871/audirvana/z20/audio_f_32.wav
+2026-12-19T02:17:24+01:00 HWW-RPiDSK sutge-renderer[37244]: audio_f_30.wav: response closed at byte 2147467300 (complete)
+2026-12-19T02:17:24+01:00 HWW-RPiDSK sutge-renderer[37244]: GET audio_f_32.wav from byte 0: HTTP 200, length Some(2147467300)
+2026-12-19T02:17:27+01:00 HWW-RPiDSK sutge-renderer[37244]: player: now playing http://192.168.0.232:21871/audirvana/z20/audio_f_32.wav (gapless)
+2026-12-19T02:17:27+01:00 HWW-RPiDSK sutge-renderer[37244]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z20/audio_f_34.wav NextURIMetaData=<696 bytes>
+2026-12-19T02:17:27+01:00 HWW-RPiDSK sutge-renderer[37244]: player: next = http://192.168.0.232:21871/audirvana/z20/audio_f_34.wav
+2026-12-19T02:30:05+01:00 HWW-RPiDSK sutge-renderer[37244]: audio_f_32.wav: response closed at byte 2147467300 (complete)
+2026-12-19T02:30:05+01:00 HWW-RPiDSK sutge-renderer[37244]: GET audio_f_34.wav from byte 0: HTTP 200, length Some(1259789324)
+2026-12-19T02:30:08+01:00 HWW-RPiDSK sutge-renderer[37244]: player: now playing http://192.168.0.232:21871/audirvana/z20/audio_f_34.wav (gapless)
+2026-12-19T02:30:08+01:00 HWW-RPiDSK sutge-renderer[37244]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z20/audio_f_36.wav NextURIMetaData=<678 bytes>
+2026-12-19T02:30:08+01:00 HWW-RPiDSK sutge-renderer[37244]: player: next = http://192.168.0.232:21871/audirvana/z20/audio_f_36.wav
+2026-12-19T02:37:31+01:00 HWW-RPiDSK sutge-renderer[37244]: audio_f_34.wav: response closed at byte 1259789324 (complete)
+2026-12-19T02:37:31+01:00 HWW-RPiDSK sutge-renderer[37244]: GET audio_f_36.wav from byte 0: HTTP 200, length Some(1454028268)
+2026-12-19T02:37:34+01:00 HWW-RPiDSK sutge-renderer[37244]: player: now playing http://192.168.0.232:21871/audirvana/z20/audio_f_36.wav (gapless)
+2026-12-19T02:37:35+01:00 HWW-RPiDSK sutge-renderer[37244]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z20/audio_f_37.wav NextURIMetaData=<678 bytes>
+2026-12-19T02:37:35+01:00 HWW-RPiDSK sutge-renderer[37244]: player: next = http://192.168.0.232:21871/audirvana/z20/audio_f_37.wav
+2026-12-19T02:46:06+01:00 HWW-RPiDSK sutge-renderer[37244]: audio_f_36.wav: response closed at byte 1454028268 (complete)
+2026-12-19T02:46:06+01:00 HWW-RPiDSK sutge-renderer[37244]: GET audio_f_37.wav from byte 0: HTTP 200, length Some(44)
+2026-12-19T02:46:06+01:00 HWW-RPiDSK sutge-renderer[37244]: audio_f_37.wav: response closed at byte 44 (complete)
+2026-12-19T02:46:10+01:00 HWW-RPiDSK sutge-renderer[37244]: player: now playing http://192.168.0.232:21871/audirvana/z20/audio_f_37.wav (gapless)
+2026-12-19T02:46:10+01:00 HWW-RPiDSK sutge-renderer[37244]: player: played to the end
+2026-12-19T02:46:10+01:00 HWW-RPiDSK sutge-renderer[37244]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z20/audio_f_39.wav NextURIMetaData=<678 bytes>
+2026-12-19T02:46:10+01:00 HWW-RPiDSK sutge-renderer[37244]: player: next = http://192.168.0.232:21871/audirvana/z20/audio_f_39.wav
+2026-12-19T02:46:10+01:00 HWW-RPiDSK sutge-renderer[37244]: Stop
+2026-12-19T02:46:10+01:00 HWW-RPiDSK sutge-renderer[37244]: player: stop
+2026-12-19T02:46:10+01:00 HWW-RPiDSK sutge-renderer[37244]: SetNextAVTransportURI NextURI= NextURIMetaData=<0 bytes>
+2026-12-19T02:46:10+01:00 HWW-RPiDSK sutge-renderer[37244]: player: next = none
+2026-12-19T02:46:10+01:00 HWW-RPiDSK sutge-renderer[37244]: SetAVTransportURI CurrentURI= CurrentURIMetaData=<0 bytes>
+2026-12-19T02:46:10+01:00 HWW-RPiDSK sutge-renderer[37244]: player: stop

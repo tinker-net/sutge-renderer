@@ -1,0 +1,15 @@
+# Extracto del log de Audirvāna 3.5.0 (pegado por el usuario). Las líneas [debug] repetidas
+# "UPnP received/sending audio data" de 02:41:48 a 02:42:09 se han reducido a la primera y la última.
+2026-12-19 02:27:43.051 [warning]: HTTP reader: the connection from byte 0 ended after 8388608 bytes in 0.3 s (24101 kB/s): Stream error in the HTTP/2 framing layer, the download fails
+2026-12-19 02:27:46.601 [error]: Error reading MP3 file https://traffic.megaphone.fm/YESW7366737509.mp3?updated=1736246602 : -1
+2026-12-19 02:27:46.601 [error]: Fatal error reading audio file https://traffic.megaphone.fm/YESW7366737509.mp3?updated=1736246602 aborting loading at frame 181753528 (181753528 of 256508468 in buffer 1, 22972276 source frames read)
+2026-12-19 02:37:31.826 [info]: [zone 2 "RPiDSK"] UPnP trackId 36 ended for good at frame 181753528, 245.691267 s before its announced end: 1454028224 bytes of audio served instead of 2147467256 (a Range from there is answered 416)
+2026-12-19 02:41:48.836 [debug]: [zone 2 "RPiDSK"] UPnP received audio data request from 725614548 for 1048576 loaded 1454028224 from buffer 1 trackId 36
+2026-12-19 02:41:48.836 [debug]: [zone 2 "RPiDSK"] UPnP sending audio from 4:17 playing 4:13 loaded to 8:35 from 725614548 for 1048576 requested 1048576 loaded 1454028224 from buffer 1 trackId 36
+[... una petición de 1048576 bytes cada ~0,37 s ...]
+2026-12-19 02:41:56.075 [error]: Remote: event websocket lost with error: Connection reset by peer
+[...]
+2026-12-19 02:42:08.897 [debug]: Remote Server: Remote device version 6.2.5 (99) (UUID=4315c142-87e7-41cc-aae8-1b7cab5e3fa2) logged in
+2026-12-19 02:42:09.663 [debug]: [zone 2 "RPiDSK"] UPnP received audio data request from 784334804 for 1048576 loaded 1454028224 from buffer 1 trackId 36
+2026-12-19 02:42:09.663 [debug]: [zone 2 "RPiDSK"] UPnP sending audio from 4:37 playing 4:34 loaded to 8:35 from 784334804 for 1048576 requested 1048576 loaded 1454028224 from buffer 1 trackId 36
+2026-12-19 02:42:19.523 [error]: Remote: event websocket lost with error: Connection reset by peer
