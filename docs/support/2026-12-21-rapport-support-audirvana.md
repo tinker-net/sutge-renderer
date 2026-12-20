@@ -247,6 +247,15 @@ Pendant le test 2, Audirvāna était piloté par **un client Audirvāna Remote d
 l'utilisateur**, et non par l'application Android officielle. Ce client ne provoque pas les
 erreurs `Remote: event websocket lost with error: Connection reset by peer`.
 
+**Pourquoi un client maison.** Depuis plus d'un an, l'application Android perd régulièrement
+son canal d'événements WebSocket (`event websocket lost … Connection reset by peer`) et reçoit
+des HTTP 401 en série, jusqu'à sept ou huit messages d'erreur d'affilée sur le téléphone. C'est
+pourtant le seul moyen de piloter Audirvāna. Le protocole de Remote (authentification, API HTTP
+et canal d'événements WebSocket) n'est pas documenté, et le support n'a pas apporté de réponse.
+L'utilisateur a donc dû l'étudier par **rétro-ingénierie** pour écrire son propre client. Avec ce
+client, les déconnexions WebSocket et les 401 disparaissent. Le problème semble donc lié à la
+façon dont l'application Android gère la session, et non au réseau ni au serveur.
+
 **L'absence d'erreurs Remote pendant la session s'explique donc par le client utilisé.** Elle ne
 dit rien de l'application Android, ni de l'hypothèse H4 du fil (une erreur Remote qui
 déclencherait une réinitialisation de la session UPnP). Pour évaluer H4, il faut refaire le
@@ -309,6 +318,10 @@ premier Play reste perdu avec ce DAC.
    (`ended for good`) ? Est-il possible d'afficher au moins une erreur dans l'interface ?
 4. **Remote :** les erreurs `event websocket lost` et HTTP 401 de l'application Android
    peuvent-elles déclencher une réinitialisation de la session UPnP d'une zone active ?
+5. **Protocole Remote :** pouvez-vous corriger la gestion du canal WebSocket et de
+   l'authentification dans l'application Android, et publier une documentation du protocole
+   (authentification, API, événements) pour les clients tiers ? Il a fallu le reconstituer par
+   rétro-ingénierie.
 
 ## 10. Données disponibles
 
