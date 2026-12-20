@@ -256,8 +256,9 @@ premier Play reste perdu avec ce DAC.
 
 ## 9. Données disponibles
 
-Les rapports détaillés et les journaux bruts sont dans le dépôt de Sutge Renderer, qui est
-privé. Ils peuvent être transmis au support sur demande :
+Les rapports détaillés et les journaux bruts sont dans le dépôt public de Sutge Renderer,
+[tinker-net/sutge-renderer](https://github.com/tinker-net/sutge-renderer), dossier
+`docs/investigations/` :
 
 - `2026-12-19-sdm-dsd512/` : rapport détaillé du test 1 (en espagnol) et journaux des renderers.
 - `2026-12-20-repeticion-disco-completo/` : rapport détaillé du test 2 (en espagnol), journal du
