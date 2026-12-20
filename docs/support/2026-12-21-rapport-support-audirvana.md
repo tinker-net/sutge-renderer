@@ -211,6 +211,11 @@ tout ce qu'Audirvāna lui a servi.
 - **Le renderer a fait ce qu'il fallait :** lecture au rythme normal, enchaînement sans silence
   des segments, arrêt seulement sur ordre d'Audirvāna. Aucun underrun ni reprise de la nuit.
 
+**Conclusion : la coupure de cet épisode est entièrement due à Audirvāna.** Il a abandonné le
+téléchargement après une erreur réseau passagère, a terminé la piste en silence 65 minutes trop
+tôt, puis a arrêté toute la file. Le renderer n'y est pour rien : il a joué jusqu'au dernier
+octet tout ce qu'Audirvāna lui a servi.
+
 ### 6.2 Chargement ralenti (20 décembre)
 
 Vers 23:22, pendant un autre épisode, l'interface d'Audirvāna a montré un **ralentissement du
