@@ -180,6 +180,9 @@ struct Engine<O: Output> {
     generation: u64,
     /// The current track follows another one in the same session.
     chained: bool,
+    /// When the engine last stopped (or played out); `None` while playing or once trimmed.
+    idle_since: Option<Instant>,
+    trimmed: bool,
 }
 
 pub fn spawn<O: Output + 'static>(out: O, options: PlayerOptions, commands: Receiver<Command>, status: Arc<Mutex<Status>>, notify: Notify) {
@@ -208,10 +211,34 @@ pub fn spawn<O: Output + 'static>(out: O, options: PlayerOptions, commands: Rece
                 reported: 0,
                 generation: 0,
                 chained: false,
+                idle_since: None,
+                trimmed: false,
             };
             engine.run(commands);
         })
         .expect("spawning player thread");
+}
+
+extern "C" {
+    fn malloc_trim(pad: usize) -> std::ffi::c_int;
+}
+
+/// How long the engine stays stopped before giving freed buffers back to the system,
+/// so the source threads of the last tracks have exited.
+const TRIM_AFTER: Duration = Duration::from_secs(2);
+
+/// m:ss.mmm, as the log shows positions.
+fn clock(ms: u64) -> String {
+    format!("{}:{:02}.{:03}", ms / 60_000, ms / 1000 % 60, ms % 1000)
+}
+
+/// ` "Title"` from the track's DIDL metadata, or nothing.
+fn titled(track: &Track) -> String {
+    let m = &track.metadata;
+    let Some(start) = m.find("<dc:title>").map(|i| i + "<dc:title>".len()) else { return String::new() };
+    let Some(len) = m[start..].find("</dc:title>") else { return String::new() };
+    let t = m[start..start + len].replace("&amp;", "&").replace("&apos;", "'").replace("&quot;", "\"").replace("&lt;", "<").replace("&gt;", ">");
+    format!(" \"{t}\"")
 }
 
 fn sane_capacity(format: &Format) -> usize {
@@ -221,7 +248,14 @@ fn sane_capacity(format: &Format) -> usize {
 impl<O: Output> Engine<O> {
     fn run(&mut self, commands: Receiver<Command>) {
         loop {
-            let idle = self.current.is_none() && self.draining.is_none() || self.paused;
+            let stopped = self.current.is_none() && self.draining.is_none();
+            let idle = stopped || self.paused;
+            if !stopped {
+                self.idle_since = None;
+                self.trimmed = false;
+            } else if !self.trimmed && self.idle_since.get_or_insert_with(Instant::now).elapsed() >= TRIM_AFTER {
+                self.trim();
+            }
             let command = if idle {
                 match commands.recv_timeout(Duration::from_millis(200)) {
                     Ok(c) => Some(c),
@@ -244,19 +278,41 @@ impl<O: Output> Engine<O> {
         }
     }
 
+    /// Give the memory of the last tracks back to the system: the audio buffers of a
+    /// 352.8 kHz stream are megabytes, and glibc keeps freed ones in its arenas.
+    fn trim(&mut self) {
+        self.trimmed = true;
+        self.pending.shrink_to_fit();
+        self.carry.shrink_to_fit();
+        self.packed.shrink_to_fit();
+        self.marks.shrink_to_fit();
+        // SAFETY: malloc_trim only releases free memory held by the allocator.
+        unsafe { malloc_trim(0) };
+        log!("player: idle, memory trimmed");
+    }
+
     fn opts(&self) -> SourceOptions {
         self.options.source
     }
 
+    /// Where the current track stands, for the log: "at 7:28.912 of 7:29.000".
+    fn where_now(&self) -> String {
+        let s = self.status.lock().unwrap();
+        if s.track.is_none() || s.state == PlayState::Stopped {
+            return String::new();
+        }
+        format!(" at {} of {}", clock(s.position_ms), s.duration_ms.map_or("?".into(), clock))
+    }
+
     fn apply(&mut self, command: Command) {
         match &command {
-            Command::Play { track, start_ms } => log!("player: play {} from {start_ms} ms", track.uri),
-            Command::SetNext(t) => log!("player: next = {}", t.as_ref().map_or("none", |t| t.uri.as_str())),
-            Command::Pause => log!("player: pause"),
-            Command::Resume => log!("player: resume"),
-            Command::Stop => log!("player: stop"),
-            Command::Seek(ms) => log!("player: seek to {ms} ms"),
-            Command::Skip => log!("player: skip to next"),
+            Command::Play { track, start_ms } => log!("player: play {} from {start_ms} ms{}", track.uri, titled(track)),
+            Command::SetNext(t) => log!("player: next = {}{}", t.as_ref().map_or("none", |t| t.uri.as_str()), t.as_ref().map_or(String::new(), titled)),
+            Command::Pause => log!("player: pause{}", self.where_now()),
+            Command::Resume => log!("player: resume{}", self.where_now()),
+            Command::Stop => log!("player: stop{}", self.where_now()),
+            Command::Seek(ms) => log!("player: seek to {ms} ms{}", self.where_now()),
+            Command::Skip => log!("player: skip to next{}", self.where_now()),
         }
         match command {
             Command::Play { track, start_ms } => self.start(track, start_ms),
@@ -454,7 +510,7 @@ impl<O: Output> Engine<O> {
         s.duration_ms = mark.duration_ms;
         s.format = Some(mark.format);
         if advanced {
-            log!("player: now playing {} (gapless)", mark.track.uri);
+            log!("player: now playing {} (gapless){}", mark.track.uri, titled(&mark.track));
             s.track = Some(mark.track.clone());
             s.advanced += mark.generation - self.reported;
             self.reported = mark.generation;
@@ -479,7 +535,11 @@ impl<O: Output> Engine<O> {
             self.marks.clear();
             match after {
                 AfterDrain::Stop { error } => {
-                    log!("player: played to the end{}", error.as_ref().map_or(String::new(), |e| format!(" after an error: {e}")));
+                    let reached = {
+                        let s = self.status.lock().unwrap();
+                        format!(" ({} of {})", clock(s.position_ms), s.duration_ms.map_or("?".into(), clock))
+                    };
+                    log!("player: played to the end{reached}{}", error.as_ref().map_or(String::new(), |e| format!(" after an error: {e}")));
                     self.halt();
                     let mut s = self.status.lock().unwrap();
                     s.state = PlayState::Stopped;
