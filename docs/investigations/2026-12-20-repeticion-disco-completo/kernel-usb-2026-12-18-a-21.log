@@ -1,0 +1,53 @@
+2026-12-18T18:24:26.145170+01:00 HWW-RPiDSK kernel: usb 1-1.4: USB disconnect, device number 3
+2026-12-18T18:24:26.797230+01:00 HWW-RPiDSK kernel: usb 1-1.4: new high-speed USB device number 4 using xhci_hcd
+2026-12-18T19:09:00.511217+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T19:09:32.757146+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T19:10:18.614618+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T19:11:15.617194+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T19:11:47.857145+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T19:12:33.389233+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T19:16:21.133183+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T19:17:44.117223+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T19:20:00.157166+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T19:20:20.677166+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T19:20:41.205169+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T19:21:01.273129+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T19:21:41.657189+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T19:22:50.509163+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T19:23:10.053167+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T19:35:22.765156+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T19:35:43.081137+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T19:36:03.605171+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T19:36:23.665164+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T19:36:51.973677+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T19:37:32.069718+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T19:38:10.833732+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T20:57:56.237676+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T23:03:35.805168+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-18T23:05:45.477724+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-19T02:46:10.072480+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-19T21:20:03.848491+01:00 HWW-RPiDSK kernel: usb 1-1.4: USB disconnect, device number 4
+2026-12-19T21:20:04.440469+01:00 HWW-RPiDSK kernel: usb 1-1.4: new high-speed USB device number 5 using xhci_hcd
+2026-12-20T04:11:46.228367+01:00 HWW-RPiDSK kernel: usb 1-1.4: USB disconnect, device number 5
+2026-12-20T04:11:47.808353+01:00 HWW-RPiDSK kernel: usb 1-1.4: new high-speed USB device number 6 using xhci_hcd
+2026-12-20T18:13:54.040382+01:00 HWW-RPiDSK kernel: usb 1-1.4: USB disconnect, device number 6
+2026-12-20T18:13:54.664344+01:00 HWW-RPiDSK kernel: usb 1-1.4: new high-speed USB device number 7 using xhci_hcd
+2026-12-20T21:26:22.408392+01:00 HWW-RPiDSK kernel: usb 1-1.4: USB disconnect, device number 7
+2026-12-20T21:26:23.120320+01:00 HWW-RPiDSK kernel: usb 1-1.4: new high-speed USB device number 8 using xhci_hcd
+2026-12-20T23:11:53.428367+01:00 HWW-RPiDSK kernel: xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+2026-12-20T23:37:40.268341+01:00 HWW-RPiDSK kernel: usb 1-1.4: USB disconnect, device number 8
+2026-12-20T23:37:40.272879+01:00 HWW-RPiDSK kernel: usb 1-1.4: Unable to submit urb #2: -19 at snd_usb_queue_pending_output_urbs
+2026-12-20T23:37:40.972326+01:00 HWW-RPiDSK kernel: usb 1-1.4: new high-speed USB device number 9 using xhci_hcd
+2026-12-20T23:52:05.476374+01:00 HWW-RPiDSK kernel: usb 1-1.4: USB disconnect, device number 9
+2026-12-20T23:52:06.144359+01:00 HWW-RPiDSK kernel: usb 1-1.4: new high-speed USB device number 10 using xhci_hcd
+2026-12-20T23:56:54.542084+01:00 HWW-RPiDSK kernel: usb 1-1.4: USB disconnect, device number 10
+2026-12-20T23:56:55.248355+01:00 HWW-RPiDSK kernel: usb 1-1.4: new high-speed USB device number 11 using xhci_hcd
+2026-12-21T00:02:24.060384+01:00 HWW-RPiDSK kernel: usb 1-1.4: USB disconnect, device number 11
+2026-12-21T00:02:24.061887+01:00 HWW-RPiDSK kernel: usb 1-1.4: Unable to submit urb #7: -19 at snd_usb_queue_pending_output_urbs
+2026-12-21T00:02:24.720414+01:00 HWW-RPiDSK kernel: usb 1-1.4: new high-speed USB device number 12 using xhci_hcd
+2026-12-21T00:03:11.251600+01:00 HWW-RPiDSK kernel: usb 1-1.4: authorized to connect
+2026-12-21T00:10:21.916342+01:00 HWW-RPiDSK kernel: usb 1-1.4: USB disconnect, device number 12
+2026-12-21T00:10:21.923242+01:00 HWW-RPiDSK kernel: usb 1-1.4: Unable to submit urb #1: -19 at snd_usb_queue_pending_output_urbs
+2026-12-21T00:10:22.447446+01:00 HWW-RPiDSK kernel: usb 1-1.4: new high-speed USB device number 13 using xhci_hcd
+2026-12-21T00:10:39.364446+01:00 HWW-RPiDSK kernel: usb 1-1.4: authorized to connect
+2026-12-21T00:11:06.128372+01:00 HWW-RPiDSK kernel: usb 1-1.4: authorized to connect

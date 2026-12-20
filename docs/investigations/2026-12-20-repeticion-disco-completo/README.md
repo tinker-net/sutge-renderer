@@ -1,6 +1,10 @@
 # Disco completo con Sutge Renderer: la última pista suena entera
 
-Noche del 20 de diciembre de 2026, Raspberry Pi «HWW-RPiDSK».
+Noche del 20 al 21 de diciembre de 2026, Raspberry Pi «HWW-RPiDSK».
+
+Además de la prueba del disco completo, el informe recoge lo que salió esa misma
+noche: el aviso USB del kernel al final de la cola (§7), los underruns oídos durante el
+podcast (§8) y el arreglo del E30 II Lite al despertar del reposo (§9).
 
 ## 1. Resumen
 
@@ -151,7 +155,121 @@ Medido esta noche cada 5 s (`rss-2026-12-20.log`):
 | Reproduciendo a 352,8 kHz / 32 bits | 8,0 – 12,9 MB |
 | 2 s después del final del disco | 3,4 MB |
 
-## 7. Estado de las pruebas del hilo
+## 7. Aviso USB del kernel al final de la cola
+
+Al terminar el disco, el registro del kernel muestra:
+
+```
+23:11:53.428 xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
+```
+
+Es el mismo aviso que el §9 del hilo atribuía al cierre de la salida ALSA con MPD en
+GentooPlayer. Se han revisado todas las apariciones desde que arrancó la Pi (18 de
+diciembre a las 13:07) en `kernel-usb-2026-12-18-a-21.log`.
+
+**Con Sutge Renderer sale solo al final natural de una cola**, unos 4 ms después de que el
+renderer deje sonar lo que queda (`snd_pcm_drain`) y cierre el DAC:
+
+| Final natural de la cola | Aviso del kernel |
+|---|---|
+| 19-12 02:46:10.068 (podcast truncado por Audirvāna) | 02:46:10.072 |
+| 20-12 23:11:53.424 (último tema del disco) | 23:11:53.428 |
+
+- En el disco llega **antes** del `Stop` de Audirvāna (23:11:53.462). Lo provoca el cierre
+  del propio renderer, no Audirvāna.
+- **Nunca** aparece cuando un `Stop` corta una pista a mitad. En ese caso el renderer
+  descarta el audio pendiente (`snd_pcm_drop`) en lugar de dejarlo sonar. Esa noche hubo
+  muchos.
+- No depende del renderer. El 18 de diciembre salió 26 veces con gmrender-audirvana y
+  Sutge-Render (C++), una de ellas justo en un fin de stream (23:03:35). En noviembre salió
+  con MPD.
+- No corta audio ni desconecta el DAC: cuando aparece, ya ha sonado todo.
+
+**Interpretación:** es una carrera en el controlador USB de la Pi. Al cerrar el canal de
+audio después de un drain, todavía llega un último aviso de transferencia para un canal que
+ya está desactivado. Se confirma lo que decía el hilo: es una **consecuencia** del cierre y
+no la causa de ningún corte.
+
+**Decisión: se deja como está.** Es inofensivo y no hay ningún fallo audible que arreglar.
+No se hará nada al respecto.
+
+## 8. Underruns durante el podcast
+
+Después del disco se escuchó un podcast, también a 352,8 kHz / 32 bits. Hubo tres cortes
+breves, **oídos por el usuario**:
+
+| Underrun | Audio esperando en el búfer de red | Actividad en la Pi |
+|---|---|---|
+| 22:15:12 | 2,4 MB | Compilación del renderer (22:14:17 → 22:15:29) |
+| 23:17:43 | 8,5 MB (búfer lleno) | `cargo test --release` (23:15:22 → 23:18:01) |
+| 23:17:45 | 8,5 MB (búfer lleno) | ídem |
+
+- **Los provocaron las compilaciones** hechas en la Pi mientras sonaba la música. En la
+  hora del disco no se compiló nada y no hubo ninguno.
+- El búfer de red estaba lleno, así que no fue Audirvāna ni la red. El compilador agotó la
+  memoria de la Pi (1 GB) y el kernel sacó de la RAM partes del renderer. El hilo del
+  reproductor acumuló **162 fallos de página mayores** (esperas a releer páginas de la
+  tarjeta SD o del swap) y se quedó parado más de 220 ms, lo que dura el búfer de ALSA.
+- El renderer no fija su memoria en RAM (`mlockall`) ni usa prioridad de tiempo real, aunque
+  la unidad de `dist/` lo permite. Con un uso normal de la Pi no hace falta. **Decisión:**
+  dejarlo así y no compilar en la Pi mientras se escucha.
+
+## 9. El E30 II Lite al despertar del reposo
+
+**Síntoma conocido:** con Audirvāna, el E30 II Lite no se encendía desde el reposo al dar
+play. Con el E30 y el D10s no pasa: una regla udev los suspende por USB cuando nadie toca, y
+despiertan al abrir el audio. Las pruebas de esa noche
+(`sutge-renderer-2026-12-20-despertar-e30.log`, `energia-usb-e30-2026-12-20.log`) explican
+por qué.
+
+### 9.1 Lo que hace el DAC
+
+- Sin autosuspend (`power/control=on`, como estaba esta Pi), el kernel no suspende nunca el
+  DAC y este no recibe ninguna señal para despertar.
+- Con autosuspend (`power/control=auto`, 2 s), el kernel lo suspende 2 s después de que el
+  renderer lo suelte, y el DAC entra en reposo **60 s después** de esa suspensión.
+- **Desde el reposo completo**, al abrirlo, el kernel lo reactiva y el DAC se enciende, pero
+  **se reconecta al USB**: desaparece del bus entre 0,18 y 1,22 s después de abrirlo (cuatro
+  medidas) y vuelve unos 0,7 s más tarde. La reproducción en curso falla con
+  `Input/output error`, Audirvāna manda `Stop` y vacía la cola. El primer play solo enciende
+  el DAC y hay que darle otra vez.
+- **Dentro del minuto entre la suspensión y el reposo**, al reactivarlo **no** se reconecta:
+  acepta el audio por USB sin ningún error y **no suena**. Sigue mudo en las pistas
+  siguientes, hasta su siguiente reposo completo. Pasó a las 23:53:05 (50 s después de
+  suspenderlo) y a las 23:53:36 (1,7 s después). Desde el ordenador no se nota nada.
+- Una **reconexión forzada** (escribir 0 y luego 1 en `authorized`, en sysfs) lo saca de ese
+  estado. Prueba a las 00:03: mudo a las 00:02:54, reconexión a las 00:03:10, play a las
+  00:03:30 y suena.
+
+### 9.2 El arreglo
+
+| Pieza | Qué hace | Commit |
+|---|---|---|
+| Regla udev `dist/90-topping-e30ii-lite-autosuspend.rules` | Autosuspend a 2 s, aplicado de nuevo en cada reconexión. Permite al grupo `audio` escribir `authorized` | `8f7834a`, `bb37bfd` |
+| A-DAC-1 en el renderer | Si el DAC desaparece en los 5 s siguientes a abrirlo, el renderer no da error: mantiene la pista en TRANSITIONING, espera hasta 10 s a que vuelva y sigue desde lo ya oído | `8f7834a` |
+| A-DAC-2 en el renderer (`wake_reset_seconds=75`) | Si una pista empieza con el DAC suspendido y soltado hace menos de 75 s, el renderer fuerza la reconexión antes de mandar audio y sigue como en A-DAC-1 | `bb37bfd` |
+
+### 9.3 Comprobación en el DAC real
+
+| Hora | Estado del DAC al dar play | Qué hizo el renderer | Del play al sonido |
+|---|---|---|---|
+| 23:52:05 | Reposo completo | Desconexión a los 183 ms, vuelve a los 0,76 s, sigue desde 0:00.061 | ~1,4 s |
+| 00:10:20 | Reposo completo | Desconexión a los 1,22 s, vuelve, sigue desde 0:01.115 | ~2,2 s |
+| 00:10:38 | Suspendido hace 5,3 s | Reconexión forzada, vuelve en 0,76 s | ~0,8 s |
+| 00:11:05 | Suspendido hace 19,8 s | Reconexión forzada, vuelve en 0,76 s | ~0,8 s |
+
+Con un solo play suena en los tres estados posibles: activo, suspendido dentro del minuto y
+en reposo completo.
+
+**Limitaciones:**
+- El renderer guarda en memoria cuándo soltó el DAC. El primer play después de reiniciar el
+  renderer no sabe si el DAC está en el minuto mudo.
+- El arreglo solo cubre Sutge Renderer. Con la salida local de Audirvāna u otros renderers,
+  el primer play seguirá perdiéndose.
+- Solo hay cuatro medidas del momento de la desconexión. Todas caen dentro del margen de
+  5 s.
+
+## 10. Estado de las pruebas del hilo
 
 | # | Prueba | Estado |
 |---|---|---|
@@ -163,13 +281,19 @@ Medido esta noche cada 5 s (`rss-2026-12-20.log`):
 | 6 | Disco completo sin tocar Remote | Pendiente (hoy hubo cambios de volumen al principio) |
 | — | Disco completo con la app oficial de Android | Pendiente: necesaria para evaluar H4 |
 
-## 8. Datos
+## 11. Datos
 
 - `sutge-renderer-2026-12-20-disco-completo.log`: registro del renderer de 22:15:40 a 23:12:30
   (`journalctl -u sutge-renderer-test -o short-iso-precise`), sin las consultas periódicas
   `GetPositionInfo`, `GetTransportInfo`, `GetVolume` y `GetMute`.
 - `audirvana-2026-12-20-extracto.log`: los errores del log de Audirvāna de ese día.
 - `rss-2026-12-20.log`: memoria del renderer cada 5 s, solo las muestras que cambian.
+- `kernel-usb-2026-12-18-a-21.log`: avisos USB del kernel desde el arranque de la Pi
+  (`disabled endpoint`, desconexiones y reconexiones del DAC).
+- `sutge-renderer-2026-12-20-despertar-e30.log`: registro del renderer durante las pruebas
+  de despertar del E30 II Lite (23:34 a 00:12), sin las consultas periódicas.
+- `energia-usb-e30-2026-12-20.log`: estado de energía USB del DAC cada 0,5 s, solo los
+  cambios.
 
 ## Summary for Audirvāna (English)
 
@@ -196,3 +320,15 @@ repeat with the official Android app.
 This confirms that the Stop → empty NextURI → empty CurrentURI sequence is Audirvāna's normal
 end-of-queue cleanup and not by itself a sign of truncation. The early-stop hypothesis (H2) was
 not reproduced in this session. Tests 1, 2, 4, 5 and 6 are still to be repeated.
+
+The kernel message `xhci_hcd … ERROR Transfer event for disabled endpoint` was logged 4 ms
+after the natural end of the queue, when the renderer closed the DAC after draining it, and
+before Audirvāna's `Stop`. It appears only at natural ends (never on a mid-track `Stop`), and
+also with other renderers. It is a harmless USB teardown message after all audio has played,
+not the cause of any interruption.
+
+Separately, the Topping E30 II Lite explains why "auto power on" fails with it: woken from
+standby by a USB resume, it drops off the USB bus and reconnects 0.2–1.2 s later, so the first
+stream fails, Audirvāna stops and clears its queue, and a second Play is needed. Woken within
+the 60 s between a USB suspend and its standby, it stays silent without any error until it is
+forced to reconnect. Sutge Renderer now handles both cases, so one Play is enough.
