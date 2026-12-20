@@ -179,3 +179,13 @@ There is no ETag, and `Last-Modified` is the time of the request.
   TRANSITIONING, waits up to 10 s for the card to return, and plays on from the
   position heard (one ranged request). A DAC lost later, or not back in time, is
   an error as in A-STATE-3. The rule is `dist/90-topping-e30ii-lite-autosuspend.rules`.
+- **A-DAC-2** **Woken too soon, the DAC stays silent.** The E30 II Lite goes to
+  standby 60 s after the kernel suspends it. Resumed within that minute, it does
+  not reconnect: it takes the stream without any error and plays nothing, for
+  this track and the next ones, until its next real standby. Forcing a USB
+  reconnect (`authorized` 0 then 1) cures it. With `wake_reset_seconds=N`, when a
+  track starts, the device is closed and suspended, and it was released less than
+  N s ago, the renderer forces that reconnect and plays once the DAC is back
+  (as in A-DAC-1), from the requested position. The udev rule lets group `audio`
+  write `authorized`. Measured 2026-12-21: back 0.76 s after the reconnect.
+  The renderer only knows when it released the DAC since it started.

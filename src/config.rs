@@ -18,6 +18,7 @@ pub struct Config {
     pub prebuffer_ms: u64,
     pub http_stall_seconds: u64,
     pub http_retries: u32,
+    pub wake_reset_seconds: u64,
 }
 
 impl Default for Config {
@@ -36,6 +37,7 @@ impl Default for Config {
             prebuffer_ms: 1000,
             http_stall_seconds: 10,
             http_retries: 5,
+            wake_reset_seconds: 0,
         }
     }
 }
@@ -74,6 +76,7 @@ impl Config {
                 "prebuffer_ms" => c.prebuffer_ms = number(key, value)?,
                 "http_stall_seconds" => c.http_stall_seconds = number(key, value)?,
                 "http_retries" => c.http_retries = number(key, value)?,
+                "wake_reset_seconds" => c.wake_reset_seconds = number(key, value)?,
                 _ => return Err(format!("line {}: unknown setting '{key}'", n + 1)),
             }
         }

@@ -125,6 +125,8 @@ fn run(path: &std::path::Path) -> Result<(), String> {
     let output = AlsaOutput {
         pcm: alsa::AlsaPcm::new(&config.device)?,
         settings: alsa::PcmSettings { buffer_ms: config.buffer_ms, period_ms: config.period_ms },
+        wake_reset: (config.wake_reset_seconds > 0).then(|| Duration::from_secs(config.wake_reset_seconds)),
+        closed_at: None,
     };
     let options = PlayerOptions {
         prebuffer_ms: config.prebuffer_ms,

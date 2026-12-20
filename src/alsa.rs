@@ -146,6 +146,25 @@ impl AlsaPcm {
         std::path::Path::new(&path).exists()
     }
 
+    /// The USB device of this card in sysfs (the folder with `authorized` and
+    /// `power/`), when the card is a USB one.
+    pub fn usb_device(&self) -> Option<std::path::PathBuf> {
+        let rest = self.device.strip_prefix("hw:")?;
+        let card = rest.split(',').next()?;
+        let card = card.strip_prefix("CARD=").unwrap_or(card);
+        let index = if card.bytes().all(|b| b.is_ascii_digit()) {
+            card.to_string()
+        } else {
+            // /proc/asound/<id> is a link to card<N>.
+            let link = std::fs::read_link(format!("/proc/asound/{card}")).ok()?;
+            link.to_str()?.strip_prefix("card")?.to_string()
+        };
+        // card<N>/device is the USB interface; its parent is the device.
+        let interface = std::fs::canonicalize(format!("/sys/class/sound/card{index}/device")).ok()?;
+        let usb = interface.parent()?.to_path_buf();
+        usb.join("authorized").exists().then_some(usb)
+    }
+
     pub fn new(device: &str) -> Result<Self, String> {
         if !device.starts_with("hw:") {
             return Err(format!("{device}: only direct hw: devices are allowed (bit-perfect output)"));

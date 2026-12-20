@@ -50,4 +50,6 @@ sudo udevadm control --reload && sudo udevadm trigger --action=add --subsystem-m
 ```
 
 The DAC reconnects to USB as it wakes up; the renderer waits for it and plays on
-(requirement A-DAC-1 in the specification).
+(requirement A-DAC-1 in the specification). Woken up within a minute of being
+suspended it stays silent instead; set `wake_reset_seconds=75` in the config so
+the renderer forces it to reconnect first (A-DAC-2).

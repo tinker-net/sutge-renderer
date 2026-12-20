@@ -2,3 +2,6 @@
 # so it goes to standby, and resume it (waking the DAC) when a player opens it.
 # Applied again on every re-enumeration (the DAC reconnects when it wakes up).
 ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="152a", ATTR{idProduct}=="8750", TEST=="power/control", ATTR{power/autosuspend_delay_ms}="2000", ATTR{power/control}="auto"
+# Woken up within 60 s of being suspended, the DAC stays silent until it reconnects:
+# let the renderer (group audio) force that reconnect (A-DAC-2, wake_reset_seconds).
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="152a", ATTR{idProduct}=="8750", RUN+="/bin/sh -c 'chgrp audio /sys%p/authorized && chmod g+w /sys%p/authorized'"

@@ -143,6 +143,9 @@ struct Dac {
     buffer_frames: u64,
     /// The DAC is off the bus until then (a USB DAC reconnecting as it wakes up).
     unplugged_until: Option<Instant>,
+    /// The next open finds the DAC stuck silent and has to reconnect it (A-DAC-2).
+    stuck: bool,
+    wakes: u32,
 }
 
 impl Dac {
@@ -253,6 +256,15 @@ impl Output for MemoryOutput {
     }
     fn present(&self) -> bool {
         !self.dac.lock().unwrap().unplugged()
+    }
+    fn wake(&mut self) -> bool {
+        let mut d = self.dac.lock().unwrap();
+        if !std::mem::take(&mut d.stuck) {
+            return false;
+        }
+        d.wakes += 1;
+        d.unplugged_until = Some(Instant::now() + Duration::from_millis(500));
+        true
     }
 }
 
@@ -578,4 +590,20 @@ fn dac_lost_long_after_opening_is_an_error_at_once() {
     h.dac.lock().unwrap().unplugged_until = Some(Instant::now() + Duration::from_millis(500));
     let s = h.wait_end();
     assert!(s.error.as_deref().unwrap_or("").contains("Input/output error"), "{s:?}");
+}
+
+#[test]
+fn dac_stuck_silent_is_reconnected_before_playing() {
+    // A-DAC-2: the player asks the output to reconnect a stuck DAC, waits for it
+    // and then plays the whole track from the start.
+    let (file, pcm) = wav(44_100, 16, 1.0, 17);
+    let server = Server::start(vec![("a.wav", plain(file))]);
+    let h = harness(1.0);
+    h.dac.lock().unwrap().stuck = true;
+    h.commands.send(Command::Play { track: track(server.url("a.wav")), start_ms: 0 }).unwrap();
+    h.wait("transitioning", 5, |s| s.state == PlayState::Transitioning);
+    let s = h.wait_end();
+    assert!(s.ended && s.error.is_none(), "{s:?}");
+    assert_eq!(h.dac.lock().unwrap().wakes, 1);
+    assert!(h.heard() == widen16(&pcm));
 }

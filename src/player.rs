@@ -31,11 +31,20 @@ pub trait Output: Send {
     fn present(&self) -> bool {
         true
     }
+    /// Before opening a closed device: if the DAC may be stuck silent (A-DAC-2),
+    /// force it to reconnect. True when a reconnect was started.
+    fn wake(&mut self) -> bool {
+        false
+    }
 }
 
 pub struct AlsaOutput {
     pub pcm: AlsaPcm,
     pub settings: PcmSettings,
+    /// A-DAC-2: force a USB reconnect when the device is opened while suspended
+    /// and was closed less than this long ago. `None`: never.
+    pub wake_reset: Option<Duration>,
+    pub closed_at: Option<Instant>,
 }
 
 impl Output for AlsaOutput {
@@ -65,6 +74,31 @@ impl Output for AlsaOutput {
     fn present(&self) -> bool {
         self.pcm.present()
     }
+    fn wake(&mut self) -> bool {
+        let Some(window) = self.wake_reset else { return false };
+        let Some(closed) = self.closed_at else { return false };
+        let ago = closed.elapsed();
+        if ago >= window {
+            return false;
+        }
+        let Some(usb) = self.pcm.usb_device() else { return false };
+        let status = std::fs::read_to_string(usb.join("power/runtime_status")).unwrap_or_default();
+        if status.trim() != "suspended" {
+            return false;
+        }
+        log!("player: the DAC was released {:.1} s ago and is suspended: it may be stuck silent, forcing it to reconnect", ago.as_secs_f64());
+        let authorized = usb.join("authorized");
+        let result = std::fs::write(&authorized, "0").and_then(|_| {
+            std::thread::sleep(Duration::from_millis(300));
+            std::fs::write(&authorized, "1")
+        });
+        if let Err(e) = result {
+            log!("player: cannot reconnect the DAC through {}: {e}", authorized.display());
+            return false;
+        }
+        self.closed_at = None;
+        true
+    }
     fn pause(&mut self, on: bool) -> Result<bool, String> {
         self.pcm.pause(on)
     }
@@ -75,7 +109,10 @@ impl Output for AlsaOutput {
         self.pcm.reset()
     }
     fn close(&mut self) {
-        self.pcm.close()
+        if self.pcm.device_format.is_some() {
+            self.closed_at = Some(Instant::now());
+        }
+        self.pcm.close();
     }
 }
 
@@ -426,6 +463,21 @@ impl<O: Output> Engine<O> {
 
     fn start(&mut self, track: Track, start_ms: u64) {
         self.halt();
+        if self.out.wake() {
+            // A-DAC-2: the DAC is reconnecting; play once it is back.
+            let deadline = Instant::now() + self.options.dac_return;
+            let error = "the DAC did not come back after a forced reconnect".to_string();
+            self.recovering = Some(Recovery { track: track.clone(), from_ms: start_ms, deadline, error });
+            let mut s = self.status.lock().unwrap();
+            s.state = PlayState::Transitioning;
+            s.track = Some(track);
+            s.position_ms = start_ms;
+            s.error = None;
+            s.ended = false;
+            drop(s);
+            (self.notify)();
+            return;
+        }
         let source = Source::open(&track.uri, 0, 1 << 20, self.opts());
         self.current = Some(Current { track: track.clone(), source, header: None, position: 0, start_ms });
         self.refill = true;
@@ -488,6 +540,7 @@ impl<O: Output> Engine<O> {
             return;
         }
         let error = match self.recovering.take() {
+            Some(r) if r.error.contains("did not come back") => r.error,
             Some(r) => format!("{} (the DAC did not come back)", r.error),
             None => error,
         };
