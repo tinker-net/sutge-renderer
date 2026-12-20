@@ -1,0 +1,84 @@
+2026-12-20T22:15:42.211592+01:00 HWW-RPiDSK systemd[1]: Stopping sutge-renderer-test.service - [systemd-run] /home/dietpi/sutge-renderer/target/release/sutge-renderer --config /home/dietpi/sutge-renderer-test.conf...
+2026-12-20T22:15:42.274212+01:00 HWW-RPiDSK sutge-renderer[117134]: stopping
+2026-12-20T22:15:42.587699+01:00 HWW-RPiDSK systemd[1]: sutge-renderer-test.service: Deactivated successfully.
+2026-12-20T22:15:42.588267+01:00 HWW-RPiDSK systemd[1]: Stopped sutge-renderer-test.service - [systemd-run] /home/dietpi/sutge-renderer/target/release/sutge-renderer --config /home/dietpi/sutge-renderer-test.conf.
+2026-12-20T22:15:42.607111+01:00 HWW-RPiDSK systemd[1]: Started sutge-renderer-test.service - [systemd-run] /home/dietpi/sutge-renderer/target/release/sutge-renderer --config /home/dietpi/sutge-renderer-test.conf.
+2026-12-20T22:15:42.671865+01:00 HWW-RPiDSK sutge-renderer[117934]: sutge-renderer 0.1.0: 'Sutge Renderer' uuid:f546ddce-32d8-5847-a7e3-b622b8b9b4aa at http://192.168.0.186:49200/description.xml, output hw:CARD=Lite,DEV=0
+2026-12-20T22:15:44.672237+01:00 HWW-RPiDSK sutge-renderer[117934]: player: idle, memory trimmed
+2026-12-20T22:17:39.567020+01:00 HWW-RPiDSK sutge-renderer[117934]: SetPlayMode NewPlayMode=NORMAL
+2026-12-20T22:17:39.644732+01:00 HWW-RPiDSK sutge-renderer[117934]: SetAVTransportURI CurrentURI=http://192.168.0.232:21871/audirvana/z2/audio_f_182.wav CurrentURIMetaData=<956 bytes>
+2026-12-20T22:17:39.645250+01:00 HWW-RPiDSK sutge-renderer[117934]: player: stop
+2026-12-20T22:17:39.646177+01:00 HWW-RPiDSK sutge-renderer[117934]: Play Speed=1
+2026-12-20T22:17:39.646354+01:00 HWW-RPiDSK sutge-renderer[117934]: player: play http://192.168.0.232:21871/audirvana/z2/audio_f_182.wav from 0 ms "Swirl in a Lark’s Eye"
+2026-12-20T22:17:39.647460+01:00 HWW-RPiDSK sutge-renderer[117934]: GET audio_f_182.wav from byte 0: HTTP 200, length Some(456777260)
+2026-12-20T22:17:39.661626+01:00 HWW-RPiDSK sutge-renderer[117934]: PCM 352800 Hz 32-bit 2 ch -> S32_LE @ 352800 Hz, buffer 77616 frames, period 7056
+2026-12-20T22:17:39.955608+01:00 HWW-RPiDSK sutge-renderer[117934]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z2/audio_f_183.wav NextURIMetaData=<955 bytes>
+2026-12-20T22:17:39.959402+01:00 HWW-RPiDSK sutge-renderer[117934]: player: next = http://192.168.0.232:21871/audirvana/z2/audio_f_183.wav "Requiem for a Village"
+2026-12-20T22:17:41.264555+01:00 HWW-RPiDSK sutge-renderer[117934]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z2/audio_f_184.wav NextURIMetaData=<955 bytes>
+2026-12-20T22:17:41.284783+01:00 HWW-RPiDSK sutge-renderer[117934]: player: next = http://192.168.0.232:21871/audirvana/z2/audio_f_184.wav "Requiem for a Village"
+2026-12-20T22:18:07.952972+01:00 HWW-RPiDSK sutge-renderer[117934]: SetVolume DesiredVolume=92
+2026-12-20T22:18:08.130335+01:00 HWW-RPiDSK sutge-renderer[117934]: SetVolume DesiredVolume=92
+2026-12-20T22:18:08.187238+01:00 HWW-RPiDSK sutge-renderer[117934]: SetVolume DesiredVolume=92
+2026-12-20T22:18:09.491862+01:00 HWW-RPiDSK sutge-renderer[117934]: SetVolume DesiredVolume=90
+2026-12-20T22:20:18.484381+01:00 HWW-RPiDSK sutge-renderer[117934]: audio_f_182.wav: response closed at byte 456777260 (complete)
+2026-12-20T22:20:18.505833+01:00 HWW-RPiDSK sutge-renderer[117934]: GET audio_f_184.wav from byte 0: HTTP 200, length Some(1343462444)
+2026-12-20T22:20:21.736032+01:00 HWW-RPiDSK sutge-renderer[117934]: player: now playing http://192.168.0.232:21871/audirvana/z2/audio_f_184.wav (gapless) "Requiem for a Village"
+2026-12-20T22:20:24.287748+01:00 HWW-RPiDSK sutge-renderer[117934]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z2/audio_f_185.wav NextURIMetaData=<953 bytes>
+2026-12-20T22:20:24.303691+01:00 HWW-RPiDSK sutge-renderer[117934]: player: next = http://192.168.0.232:21871/audirvana/z2/audio_f_185.wav "The Same River Twice"
+2026-12-20T22:28:14.474820+01:00 HWW-RPiDSK sutge-renderer[117934]: audio_f_184.wav: response closed at byte 1343462444 (complete)
+2026-12-20T22:28:14.496898+01:00 HWW-RPiDSK sutge-renderer[117934]: GET audio_f_185.wav from byte 0: HTTP 200, length Some(573135404)
+2026-12-20T22:28:17.752974+01:00 HWW-RPiDSK sutge-renderer[117934]: player: now playing http://192.168.0.232:21871/audirvana/z2/audio_f_185.wav (gapless) "The Same River Twice"
+2026-12-20T22:28:20.119968+01:00 HWW-RPiDSK sutge-renderer[117934]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z2/audio_f_186.wav NextURIMetaData=<947 bytes>
+2026-12-20T22:28:20.124162+01:00 HWW-RPiDSK sutge-renderer[117934]: player: next = http://192.168.0.232:21871/audirvana/z2/audio_f_186.wav "Now Departing"
+2026-12-20T22:31:37.562755+01:00 HWW-RPiDSK sutge-renderer[117934]: audio_f_185.wav: response closed at byte 573135404 (complete)
+2026-12-20T22:31:37.584535+01:00 HWW-RPiDSK sutge-renderer[117934]: GET audio_f_186.wav from byte 0: HTTP 200, length Some(1242458156)
+2026-12-20T22:31:40.798203+01:00 HWW-RPiDSK sutge-renderer[117934]: player: now playing http://192.168.0.232:21871/audirvana/z2/audio_f_186.wav (gapless) "Now Departing"
+2026-12-20T22:31:43.204425+01:00 HWW-RPiDSK sutge-renderer[117934]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z2/audio_f_187.wav NextURIMetaData=<940 bytes>
+2026-12-20T22:31:43.224290+01:00 HWW-RPiDSK sutge-renderer[117934]: player: next = http://192.168.0.232:21871/audirvana/z2/audio_f_187.wav "Hireath"
+2026-12-20T22:38:57.759200+01:00 HWW-RPiDSK sutge-renderer[117934]: audio_f_186.wav: response closed at byte 1242458156 (complete)
+2026-12-20T22:38:57.780333+01:00 HWW-RPiDSK sutge-renderer[117934]: GET audio_f_187.wav from byte 0: HTTP 200, length Some(407103020)
+2026-12-20T22:39:01.094523+01:00 HWW-RPiDSK sutge-renderer[117934]: player: now playing http://192.168.0.232:21871/audirvana/z2/audio_f_187.wav (gapless) "Hireath"
+2026-12-20T22:39:03.536213+01:00 HWW-RPiDSK sutge-renderer[117934]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z2/audio_f_188.wav NextURIMetaData=<948 bytes>
+2026-12-20T22:39:03.552340+01:00 HWW-RPiDSK sutge-renderer[117934]: player: next = http://192.168.0.232:21871/audirvana/z2/audio_f_188.wav "On Chapel Slope"
+2026-12-20T22:41:21.982686+01:00 HWW-RPiDSK sutge-renderer[117934]: audio_f_187.wav: response closed at byte 407103020 (complete)
+2026-12-20T22:41:22.004532+01:00 HWW-RPiDSK sutge-renderer[117934]: GET audio_f_188.wav from byte 0: HTTP 200, length Some(828355628)
+2026-12-20T22:41:25.293148+01:00 HWW-RPiDSK sutge-renderer[117934]: player: now playing http://192.168.0.232:21871/audirvana/z2/audio_f_188.wav (gapless) "On Chapel Slope"
+2026-12-20T22:41:27.919302+01:00 HWW-RPiDSK sutge-renderer[117934]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z2/audio_f_189.wav NextURIMetaData=<945 bytes>
+2026-12-20T22:41:27.926669+01:00 HWW-RPiDSK sutge-renderer[117934]: player: next = http://192.168.0.232:21871/audirvana/z2/audio_f_189.wav "Murmuration"
+2026-12-20T22:46:15.479276+01:00 HWW-RPiDSK sutge-renderer[117934]: audio_f_188.wav: response closed at byte 828355628 (complete)
+2026-12-20T22:46:15.501727+01:00 HWW-RPiDSK sutge-renderer[117934]: GET audio_f_189.wav from byte 0: HTTP 200, length Some(1229813804)
+2026-12-20T22:46:18.748259+01:00 HWW-RPiDSK sutge-renderer[117934]: player: now playing http://192.168.0.232:21871/audirvana/z2/audio_f_189.wav (gapless) "Murmuration"
+2026-12-20T22:46:21.297222+01:00 HWW-RPiDSK sutge-renderer[117934]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z2/audio_f_190.wav NextURIMetaData=<951 bytes>
+2026-12-20T22:46:21.307320+01:00 HWW-RPiDSK sutge-renderer[117934]: player: next = http://192.168.0.232:21871/audirvana/z2/audio_f_190.wav "Curcus Fingerprint"
+2026-12-20T22:53:31.199295+01:00 HWW-RPiDSK sutge-renderer[117934]: audio_f_189.wav: response closed at byte 1229813804 (complete)
+2026-12-20T22:53:31.221245+01:00 HWW-RPiDSK sutge-renderer[117934]: GET audio_f_190.wav from byte 0: HTTP 200, length Some(455949356)
+2026-12-20T22:53:34.515391+01:00 HWW-RPiDSK sutge-renderer[117934]: player: now playing http://192.168.0.232:21871/audirvana/z2/audio_f_190.wav (gapless) "Curcus Fingerprint"
+2026-12-20T22:53:37.253779+01:00 HWW-RPiDSK sutge-renderer[117934]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z2/audio_f_191.wav NextURIMetaData=<949 bytes>
+2026-12-20T22:53:37.263255+01:00 HWW-RPiDSK sutge-renderer[117934]: player: next = http://192.168.0.232:21871/audirvana/z2/audio_f_191.wav "A Basket of Bees"
+2026-12-20T22:56:12.757621+01:00 HWW-RPiDSK sutge-renderer[117934]: audio_f_190.wav: response closed at byte 455949356 (complete)
+2026-12-20T22:56:12.779719+01:00 HWW-RPiDSK sutge-renderer[117934]: GET audio_f_191.wav from byte 0: HTTP 200, length Some(769724972)
+2026-12-20T22:56:15.999158+01:00 HWW-RPiDSK sutge-renderer[117934]: player: now playing http://192.168.0.232:21871/audirvana/z2/audio_f_191.wav (gapless) "A Basket of Bees"
+2026-12-20T22:56:18.545970+01:00 HWW-RPiDSK sutge-renderer[117934]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z2/audio_f_192.wav NextURIMetaData=<949 bytes>
+2026-12-20T22:56:18.554407+01:00 HWW-RPiDSK sutge-renderer[117934]: player: next = http://192.168.0.232:21871/audirvana/z2/audio_f_192.wav "Great Green Map"
+2026-12-20T23:00:45.448401+01:00 HWW-RPiDSK sutge-renderer[117934]: audio_f_191.wav: response closed at byte 769724972 (complete)
+2026-12-20T23:00:45.470372+01:00 HWW-RPiDSK sutge-renderer[117934]: GET audio_f_192.wav from byte 0: HTTP 200, length Some(870616364)
+2026-12-20T23:00:48.757334+01:00 HWW-RPiDSK sutge-renderer[117934]: player: now playing http://192.168.0.232:21871/audirvana/z2/audio_f_192.wav (gapless) "Great Green Map"
+2026-12-20T23:00:51.143782+01:00 HWW-RPiDSK sutge-renderer[117934]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z2/audio_f_193.wav NextURIMetaData=<939 bytes>
+2026-12-20T23:00:51.148151+01:00 HWW-RPiDSK sutge-renderer[117934]: player: next = http://192.168.0.232:21871/audirvana/z2/audio_f_193.wav "Wheel"
+2026-12-20T23:05:53.928459+01:00 HWW-RPiDSK sutge-renderer[117934]: audio_f_192.wav: response closed at byte 870616364 (complete)
+2026-12-20T23:05:53.950499+01:00 HWW-RPiDSK sutge-renderer[117934]: GET audio_f_193.wav from byte 0: HTTP 200, length Some(660479276)
+2026-12-20T23:05:57.181261+01:00 HWW-RPiDSK sutge-renderer[117934]: player: now playing http://192.168.0.232:21871/audirvana/z2/audio_f_193.wav (gapless) "Wheel"
+2026-12-20T23:05:59.635831+01:00 HWW-RPiDSK sutge-renderer[117934]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z2/audio_f_194.wav NextURIMetaData=<955 bytes>
+2026-12-20T23:05:59.637626+01:00 HWW-RPiDSK sutge-renderer[117934]: player: next = http://192.168.0.232:21871/audirvana/z2/audio_f_194.wav "The Old God Is Buried"
+2026-12-20T23:09:47.927096+01:00 HWW-RPiDSK sutge-renderer[117934]: audio_f_193.wav: response closed at byte 660479276 (complete)
+2026-12-20T23:09:47.948866+01:00 HWW-RPiDSK sutge-renderer[117934]: GET audio_f_194.wav from byte 0: HTTP 200, length Some(345047852)
+2026-12-20T23:09:51.255873+01:00 HWW-RPiDSK sutge-renderer[117934]: player: now playing http://192.168.0.232:21871/audirvana/z2/audio_f_194.wav (gapless) "The Old God Is Buried"
+2026-12-20T23:11:50.178108+01:00 HWW-RPiDSK sutge-renderer[117934]: audio_f_194.wav: response closed at byte 345047852 (complete)
+2026-12-20T23:11:53.424388+01:00 HWW-RPiDSK sutge-renderer[117934]: player: played to the end (2:02.253 of 2:02.253)
+2026-12-20T23:11:53.462389+01:00 HWW-RPiDSK sutge-renderer[117934]: Stop
+2026-12-20T23:11:53.462686+01:00 HWW-RPiDSK sutge-renderer[117934]: player: stop
+2026-12-20T23:11:53.463825+01:00 HWW-RPiDSK sutge-renderer[117934]: SetNextAVTransportURI NextURI= NextURIMetaData=<0 bytes>
+2026-12-20T23:11:53.463958+01:00 HWW-RPiDSK sutge-renderer[117934]: player: next = none
+2026-12-20T23:11:53.465524+01:00 HWW-RPiDSK sutge-renderer[117934]: SetAVTransportURI CurrentURI= CurrentURIMetaData=<0 bytes>
+2026-12-20T23:11:53.465699+01:00 HWW-RPiDSK sutge-renderer[117934]: player: stop
+2026-12-20T23:11:55.466673+01:00 HWW-RPiDSK sutge-renderer[117934]: player: idle, memory trimmed

@@ -12,7 +12,9 @@ A UPnP AV renderer built for Audirvāna, and only for it, written from scratch i
   (GENA), the HTTP client and the WAV/DFF readers are all written here.
   About 600 KB of binary, under 3 MB of RAM when idle.
 
-Status: in development. The live renderer on the target Pi is still Sutge-Render 0.3.0.
+Status: in development, and in daily use on the target Pi since 2026-12-19 (test unit,
+not yet installed as `sutge-renderer.service`). Reports of the listening tests are in
+[docs/investigations](docs/investigations).
 
 ## Build and test
 

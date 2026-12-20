@@ -1,0 +1,6 @@
+# Errores del log de Audirvāna 3.5.0 del 20 de diciembre de 2026 (pegados por el usuario).
+# Ninguno cae dentro de la sesión de prueba (22:17:39 – 23:11:53). Audirvāna no mostró avisos.
+2026-12-20 19:00:04.956 [error]: Remote: event websocket lost with error: Connection reset by peer
+2026-12-20 19:21:12.258 [error]: Remote: event websocket lost with error: Connection reset by peer
+2026-12-20 21:10:24.636 [error]: RemoteServer: received malformed /view/stack request
+2026-12-20 21:25:01.246 [error]: Remote: event websocket lost with error: Connection reset by peer

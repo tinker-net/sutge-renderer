@@ -11,9 +11,14 @@ requirement (`A-…`) and has a test.
 - DAC Topping E30 II Lite, `hw:CARD=Lite,DEV=0`: PCM up to 768 kHz and native DSD
   as `DSD_U32_BE` up to DSD512 (705600 words/s). Hardware mixer `E30 II Lite`, index 0.
 - Audirvāna 3.5.0 on Debian 13, i7-7700T, at 192.168.0.232. It serves audio from port 21871.
-- Live renderer today: Sutge-Render 0.3.0 (C++, `~/Sutge-Render`, service
-  `sutge-render`). The fallback is gmrender-audirvana (stopped). Only one
-  renderer can hold the DAC at a time.
+- Live renderer today (since 2026-12-19): this one, run from the build tree as the
+  transient unit `sutge-renderer-test` (`--config ~/sutge-renderer-test.conf`; log:
+  `sudo journalctl -u sutge-renderer-test`). Sutge-Render 0.3.0 (C++, `~/Sutge-Render`,
+  service `sutge-render`) and gmrender-audirvana are stopped. Only one renderer
+  can hold the DAC at a time. The Pi's clock is not NTP-synced: allow for an offset
+  when comparing with Audirvāna's log.
+- Listening tests and their reports (Spanish, with an English summary for
+  Audirvāna) are in `docs/investigations/<date>-<topic>/`.
 - Work as `dietpi` (group `audio`); `sudo` needs no password.
 - Captures and Audirvāna logs used for the spec are in `~/audirvana-capture`.
 
