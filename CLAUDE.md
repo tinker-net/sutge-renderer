@@ -19,6 +19,8 @@ requirement (`A-…`) and has a test.
   when comparing with Audirvāna's log.
 - Listening tests and their reports (Spanish, with an English summary for
   Audirvāna) are in `docs/investigations/<date>-<topic>/`.
+  Open issues are listed in `docs/pendientes.md`: add new ones there and remove
+  them when fixed.
 - Work as `dietpi` (group `audio`); `sudo` needs no password.
 - Captures and Audirvāna logs used for the spec are in `~/audirvana-capture`.
 

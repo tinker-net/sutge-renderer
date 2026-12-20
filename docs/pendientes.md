@@ -1,0 +1,27 @@
+# Pendientes
+
+Temas abiertos de Sutge Renderer, con dónde se detectaron. Al cerrar uno, se borra de aquí
+y se cita el commit en el informe correspondiente.
+
+## Renderer
+
+| Tema | Detalle | Origen |
+|---|---|---|
+| Volumen durante una reconexión del DAC | Si Audirvāna pide el volumen justo cuando el DAC está fuera del bus USB, el renderer no puede abrir el mezclador y contesta `501` («Hardware volume control unavailable»). Audirvāna lo anota como `UPnP Error 501 getting audio volume`. Visto el 20-12 a las 23:37:40 y el 21-12 a las 00:03:10, ambas veces con la reproducción ya terminada en error (antes del arreglo A-DAC-1 y en una reconexión forzada a mano). No ha salido en las reconexiones automáticas. Posible mejora: contestar el último volumen leído mientras el DAC vuelve. Decisión del 21-12: dejarlo como está por ahora. | [2026-12-20](investigations/2026-12-20-repeticion-disco-completo/README.md) |
+| Primer play tras reiniciar el renderer (A-DAC-2) | El momento en que se soltó el DAC se guarda en memoria: tras un reinicio, el primer play no sabe si el E30 II Lite está en el minuto mudo. Se podría guardar en un archivo. | [2026-12-20](investigations/2026-12-20-repeticion-disco-completo/README.md), §9.3 |
+| Respuesta 416 al final de una pista truncada | `source.rs` reintenta cualquier respuesta distinta de 200/206. Si Audirvāna anuncia el tamaño completo y responde 416 en el byte de corte, convendría tratarlo como fin de pista sin reintentos. | [2026-12-19 podcast](investigations/2026-12-19-podcast-descarga-cortada/README.md), §7 |
+| Recuperación tras un underrun | Espera a juntar 1 s completo de audio antes de volver a sonar, lo que alarga el corte. Mejora prevista: reanudar con menos margen. | [2026-12-19 DSD512](investigations/2026-12-19-sdm-dsd512/README.md), §6 |
+| Instalación como servicio | Sigue funcionando como unidad temporal `sutge-renderer-test`. Si la Pi se reinicia, arranca Sutge-Render 0.3.0. | [2026-12-19 DSD512](investigations/2026-12-19-sdm-dsd512/README.md), §9 |
+
+## Pruebas del hilo «UPnP session lifecycle»
+
+| # | Prueba | Estado |
+|---|---|---|
+| 1 | Última pista sola | Pendiente con Sutge Renderer |
+| 2 | Penúltima + última | Pendiente |
+| 4 | Disco completo + una pista añadida al final | Pendiente |
+| 5 | Varias pistas con gapless desactivado | Pendiente |
+| 6 | Disco completo sin tocar Remote | Pendiente |
+| — | Disco completo con la app oficial de Android | Pendiente: necesaria para evaluar H4 |
+
+La prueba 3 (disco completo) está hecha: [2026-12-20](investigations/2026-12-20-repeticion-disco-completo/README.md).
