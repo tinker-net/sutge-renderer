@@ -41,3 +41,13 @@ sudo systemctl daemon-reload && sudo systemctl enable --now sutge-renderer
 
 The unit conflicts with `sutge-render` and `gmrender-audirvana`: only one
 renderer can hold the DAC.
+
+For a Topping E30 II Lite that should go to standby when idle and wake up on Play:
+
+```sh
+sudo install -m 644 dist/90-topping-e30ii-lite-autosuspend.rules /etc/udev/rules.d/
+sudo udevadm control --reload && sudo udevadm trigger --action=add --subsystem-match=usb
+```
+
+The DAC reconnects to USB as it wakes up; the renderer waits for it and plays on
+(requirement A-DAC-1 in the specification).

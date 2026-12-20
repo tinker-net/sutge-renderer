@@ -165,3 +165,17 @@ There is no ETag, and `Last-Modified` is the time of the request.
 - No software volume: only the DAC's hardware mixer.
 - An underrun must refill a margin before restarting, instead of restarting with
   an almost empty buffer.
+
+## 8. The DAC
+
+- **A-DAC-1** **A DAC waking up from standby may reconnect.** With USB autosuspend
+  (udev rule `power/control=auto`), the kernel suspends the E30 II Lite 2 s after
+  the device is closed and the DAC goes to standby. Opening it resumes it and the
+  DAC wakes up, but 0.2 to 1.1 s later it leaves the USB bus and comes back about
+  0.8 s after that (measured twice on 2026-12-20), and the
+  stream fails with `Input/output error`. Audirvāna then sends `Stop` and clears
+  its queue, so the first Play only switches the DAC on. When the device is lost
+  within 5 s of being opened, the renderer keeps the track and the transport in
+  TRANSITIONING, waits up to 10 s for the card to return, and plays on from the
+  position heard (one ranged request). A DAC lost later, or not back in time, is
+  an error as in A-STATE-3. The rule is `dist/90-topping-e30ii-lite-autosuspend.rules`.

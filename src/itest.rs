@@ -141,9 +141,14 @@ struct Dac {
     clock: Option<Instant>,
     played_base: u64,
     buffer_frames: u64,
+    /// The DAC is off the bus until then (a USB DAC reconnecting as it wakes up).
+    unplugged_until: Option<Instant>,
 }
 
 impl Dac {
+    fn unplugged(&self) -> bool {
+        self.unplugged_until.is_some_and(|t| Instant::now() < t)
+    }
     fn frame(&self) -> u64 {
         self.device.map_or(1, |d| d.frame_bytes)
     }
@@ -177,6 +182,9 @@ impl Output for MemoryOutput {
     }
     fn configure(&mut self, source: &Format) -> Result<DeviceFormat, String> {
         let mut d = self.dac.lock().unwrap();
+        if d.unplugged() {
+            return Err("opening hw:CARD=Lite,DEV=0: No such device".into());
+        }
         d.settle(self.speed);
         let f = pack::candidates(source)
             .into_iter()
@@ -190,6 +198,11 @@ impl Output for MemoryOutput {
     }
     fn write(&mut self, bytes: &[u8]) -> Result<Written, String> {
         let mut d = self.dac.lock().unwrap();
+        if d.unplugged() {
+            // What the device had not played yet is lost with it.
+            d.settle(self.speed);
+            return Err("recovering from underrun: Input/output error".into());
+        }
         let fb = d.frame();
         let delay = d.written() - d.played(self.speed);
         let space = d.buffer_frames.saturating_sub(delay);
@@ -238,6 +251,9 @@ impl Output for MemoryOutput {
         d.source = None;
         d.device = None;
     }
+    fn present(&self) -> bool {
+        !self.dac.lock().unwrap().unplugged()
+    }
 }
 
 // ---------- helpers ----------
@@ -252,7 +268,7 @@ fn harness(speed: f64) -> Harness {
     let dac = Arc::new(Mutex::new(Dac::default()));
     let status = Arc::new(Mutex::new(Status::default()));
     let (commands, rx) = mpsc::channel();
-    let options = PlayerOptions { prebuffer_ms: 300, source: SourceOptions { stall: Duration::from_secs(3), retries: 3 } };
+    let options = PlayerOptions { prebuffer_ms: 300, source: SourceOptions { stall: Duration::from_secs(3), retries: 3 }, dac_return: Duration::from_secs(2) };
     player::spawn(MemoryOutput { dac: Arc::clone(&dac), speed }, options, rx, Arc::clone(&status), Box::new(|| {}));
     Harness { commands, status, dac }
 }
@@ -514,4 +530,52 @@ fn same_track_queued_twice_counts_as_an_advance() {
     let mut expected = widen16(&p);
     expected.extend(widen16(&p));
     assert!(h.heard() == expected);
+}
+
+#[test]
+fn dac_waking_up_and_reconnecting_does_not_stop_the_track() {
+    // A-DAC-1: the E30 II Lite leaves the USB bus about 1 s after being resumed.
+    let (file, pcm) = wav(44_100, 16, 3.0, 14);
+    let server = Server::start(vec![("a.wav", plain(file))]);
+    let h = harness(1.0);
+    h.commands.send(Command::Play { track: track(server.url("a.wav")), start_ms: 0 }).unwrap();
+    h.wait("playing", 10, |s| s.state == PlayState::Playing);
+    std::thread::sleep(Duration::from_millis(300));
+    h.dac.lock().unwrap().unplugged_until = Some(Instant::now() + Duration::from_millis(700));
+    let s = h.wait_end();
+    assert!(s.ended && s.error.is_none(), "{s:?}");
+    // It plays on from what had been heard: the end of the track is all there.
+    let expected = widen16(&pcm);
+    let heard = h.heard();
+    let tail = expected.len() / 2;
+    assert!(heard.len() >= tail && heard[heard.len() - tail..] == expected[expected.len() - tail..]);
+    // Resumed with a Range request, not restarted from the top.
+    let ev = server.events();
+    assert!(ev.iter().any(|e| matches!(e, Event::Start(p, from) if p == "/a.wav" && *from > 44)), "{ev:?}");
+}
+
+#[test]
+fn dac_that_does_not_come_back_is_an_error() {
+    let (file, _) = wav(44_100, 16, 3.0, 15);
+    let server = Server::start(vec![("a.wav", plain(file))]);
+    let h = harness(1.0);
+    h.commands.send(Command::Play { track: track(server.url("a.wav")), start_ms: 0 }).unwrap();
+    h.wait("playing", 10, |s| s.state == PlayState::Playing);
+    h.dac.lock().unwrap().unplugged_until = Some(Instant::now() + Duration::from_secs(60));
+    let s = h.wait_end();
+    assert!(s.error.as_deref().unwrap_or("").contains("did not come back"), "{s:?}");
+}
+
+#[test]
+fn dac_lost_long_after_opening_is_an_error_at_once() {
+    // Only a fresh device counts as waking up: later, losing it stops playback.
+    let (file, _) = wav(44_100, 16, 8.0, 16);
+    let server = Server::start(vec![("a.wav", plain(file))]);
+    let h = harness(1.0);
+    h.commands.send(Command::Play { track: track(server.url("a.wav")), start_ms: 0 }).unwrap();
+    h.wait("playing", 10, |s| s.state == PlayState::Playing);
+    std::thread::sleep(Duration::from_millis(5500));
+    h.dac.lock().unwrap().unplugged_until = Some(Instant::now() + Duration::from_millis(500));
+    let s = h.wait_end();
+    assert!(s.error.as_deref().unwrap_or("").contains("Input/output error"), "{s:?}");
 }

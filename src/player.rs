@@ -27,6 +27,10 @@ pub trait Output: Send {
     fn drain_step(&mut self) -> Result<bool, String>;
     fn reset(&mut self) -> Result<(), String>;
     fn close(&mut self);
+    /// The DAC is on the system (a USB DAC vanishes while it reconnects).
+    fn present(&self) -> bool {
+        true
+    }
 }
 
 pub struct AlsaOutput {
@@ -57,6 +61,9 @@ impl Output for AlsaOutput {
     }
     fn delay(&mut self) -> u64 {
         self.pcm.delay()
+    }
+    fn present(&self) -> bool {
+        self.pcm.present()
     }
     fn pause(&mut self, on: bool) -> Result<bool, String> {
         self.pcm.pause(on)
@@ -122,6 +129,20 @@ impl Default for Status {
 pub struct PlayerOptions {
     pub prebuffer_ms: u64,
     pub source: SourceOptions,
+    /// How long to wait for a DAC that vanished just after being opened (A-DAC-1).
+    pub dac_return: Duration,
+}
+
+/// A DAC lost this soon after being opened is taken as waking up from standby
+/// (the E30 II Lite reconnects to USB 0.2 to 1.1 s after it is resumed).
+const WAKE_GRACE: Duration = Duration::from_secs(5);
+
+/// A track waiting for its DAC to come back.
+struct Recovery {
+    track: Track,
+    from_ms: u64,
+    deadline: Instant,
+    error: String,
 }
 
 pub type Notify = Box<dyn Fn() + Send>;
@@ -183,6 +204,9 @@ struct Engine<O: Output> {
     /// When the engine last stopped (or played out); `None` while playing or once trimmed.
     idle_since: Option<Instant>,
     trimmed: bool,
+    /// When the device was last opened from closed.
+    opened_at: Option<Instant>,
+    recovering: Option<Recovery>,
 }
 
 pub fn spawn<O: Output + 'static>(out: O, options: PlayerOptions, commands: Receiver<Command>, status: Arc<Mutex<Status>>, notify: Notify) {
@@ -213,6 +237,8 @@ pub fn spawn<O: Output + 'static>(out: O, options: PlayerOptions, commands: Rece
                 chained: false,
                 idle_since: None,
                 trimmed: false,
+                opened_at: None,
+                recovering: None,
             };
             engine.run(commands);
         })
@@ -269,6 +295,9 @@ impl<O: Output> Engine<O> {
                 self.apply(c);
                 continue;
             }
+            if self.current.is_none() && self.recovering.is_some() {
+                self.retry();
+            }
             if !idle {
                 if let Err(e) = self.step() {
                     self.fail(e);
@@ -313,6 +342,9 @@ impl<O: Output> Engine<O> {
             Command::Stop => log!("player: stop{}", self.where_now()),
             Command::Seek(ms) => log!("player: seek to {ms} ms{}", self.where_now()),
             Command::Skip => log!("player: skip to next{}", self.where_now()),
+        }
+        if matches!(command, Command::Play { .. } | Command::Stop | Command::Skip) {
+            self.recovering = None;
         }
         match command {
             Command::Play { track, start_ms } => self.start(track, start_ms),
@@ -452,6 +484,13 @@ impl<O: Output> Engine<O> {
     }
 
     fn fail(&mut self, error: String) {
+        if self.wait_for_dac(&error) {
+            return;
+        }
+        let error = match self.recovering.take() {
+            Some(r) => format!("{} (the DAC did not come back)", r.error),
+            None => error,
+        };
         log!("playback stopped: {error}");
         self.halt();
         let mut s = self.status.lock().unwrap();
@@ -459,6 +498,53 @@ impl<O: Output> Engine<O> {
         s.error = Some(error);
         drop(s);
         (self.notify)();
+    }
+
+    /// A DAC that vanishes right after being opened is waking up from standby and
+    /// reconnecting (A-DAC-1): keep the track and wait for the DAC, instead of
+    /// reporting an error to Audirvāna. True when the error was taken this way.
+    fn wait_for_dac(&mut self, error: &str) -> bool {
+        let now = Instant::now();
+        if let Some(r) = &self.recovering {
+            // A retry failed: keep waiting until the deadline.
+            if now >= r.deadline {
+                return false;
+            }
+            self.halt();
+            return true;
+        }
+        let Some(cur) = &self.current else { return false };
+        let fresh = self.opened_at.is_some_and(|t| now.duration_since(t) < WAKE_GRACE);
+        let vanished = !self.out.present() || error.contains("No such device") || error.contains("Input/output error");
+        if !fresh || !vanished {
+            return false;
+        }
+        let track = cur.track.clone();
+        let from_ms = self.status.lock().unwrap().position_ms;
+        log!(
+            "player: the DAC went away {} ms after being opened ({error}); waiting up to {} s for it to come back",
+            self.opened_at.map_or(0, |t| now.duration_since(t).as_millis()),
+            self.options.dac_return.as_secs()
+        );
+        self.halt();
+        self.recovering = Some(Recovery { track, from_ms, deadline: now + self.options.dac_return, error: error.to_string() });
+        self.set_state(PlayState::Transitioning);
+        true
+    }
+
+    /// Start the waiting track again once its DAC is back.
+    fn retry(&mut self) {
+        let Some(r) = &self.recovering else { return };
+        if !self.out.present() {
+            if Instant::now() >= r.deadline {
+                let error = r.error.clone();
+                self.fail(error);
+            }
+            return;
+        }
+        let (track, from_ms) = (r.track.clone(), r.from_ms);
+        log!("player: the DAC is back; playing again from {}", clock(from_ms));
+        self.start(track, from_ms);
     }
 
     fn set_state(&self, state: PlayState) {
@@ -594,7 +680,11 @@ impl<O: Output> Engine<O> {
                 self.draining = Some(AfterDrain::Continue);
                 return Ok(());
             }
+            let reopened = self.device.is_none();
             let device = self.out.configure(&header.format)?;
+            if reopened {
+                self.opened_at = Some(Instant::now());
+            }
             self.device = Some(device);
             self.written = 0;
             self.marks.clear();
@@ -724,6 +814,7 @@ impl<O: Output> Engine<O> {
                 self.written += n;
                 if self.status.lock().unwrap().state == PlayState::Transitioning {
                     self.set_state(PlayState::Playing);
+                    self.recovering = None;
                 }
             }
         }

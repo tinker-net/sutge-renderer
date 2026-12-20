@@ -129,6 +129,7 @@ fn run(path: &std::path::Path) -> Result<(), String> {
     let options = PlayerOptions {
         prebuffer_ms: config.prebuffer_ms,
         source: SourceOptions { stall: Duration::from_secs(config.http_stall_seconds), retries: config.http_retries },
+        dac_return: Duration::from_secs(10),
     };
     let for_player = Arc::clone(&renderer);
     player::spawn(output, options, receiver, status, Box::new(move || for_player.player_changed()));

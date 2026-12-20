@@ -133,6 +133,19 @@ pub struct AlsaPcm {
 unsafe impl Send for AlsaPcm {}
 
 impl AlsaPcm {
+    /// The card of this device is registered (`/proc/asound/<id>` or `card<N>`).
+    /// Unknown device names count as present.
+    pub fn present(&self) -> bool {
+        let Some(rest) = self.device.strip_prefix("hw:") else { return true };
+        let card = rest.split(',').next().unwrap_or("");
+        let card = card.strip_prefix("CARD=").unwrap_or(card);
+        if card.is_empty() {
+            return true;
+        }
+        let path = if card.bytes().all(|b| b.is_ascii_digit()) { format!("/proc/asound/card{card}") } else { format!("/proc/asound/{card}") };
+        std::path::Path::new(&path).exists()
+    }
+
     pub fn new(device: &str) -> Result<Self, String> {
         if !device.starts_with("hw:") {
             return Err(format!("{device}: only direct hw: devices are allowed (bit-perfect output)"));

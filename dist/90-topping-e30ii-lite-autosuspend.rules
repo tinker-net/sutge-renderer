@@ -1,0 +1,4 @@
+# Topping E30 II Lite (152a:8750): let the kernel suspend it when no one is playing,
+# so it goes to standby, and resume it (waking the DAC) when a player opens it.
+# Applied again on every re-enumeration (the DAC reconnects when it wakes up).
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="152a", ATTR{idProduct}=="8750", TEST=="power/control", ATTR{power/autosuspend_delay_ms}="2000", ATTR{power/control}="auto"
