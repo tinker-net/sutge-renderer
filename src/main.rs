@@ -36,6 +36,17 @@ extern "C" fn on_signal(_: std::ffi::c_int) {
 
 extern "C" {
     fn signal(sig: std::ffi::c_int, handler: extern "C" fn(std::ffi::c_int)) -> usize;
+    fn mallopt(param: std::ffi::c_int, value: std::ffi::c_int) -> std::ffi::c_int;
+}
+
+/// Serve every allocation of 256 KiB or more (the audio buffers) with its own mmap,
+/// so freeing it gives the memory straight back to the system. Without a fixed value
+/// glibc raises the threshold after the first big free, then keeps the buffers of a
+/// 352.8 kHz stream (megabytes) in a thread arena that malloc_trim never shrinks.
+fn fix_mmap_threshold() {
+    const M_MMAP_THRESHOLD: std::ffi::c_int = -3;
+    // SAFETY: mallopt only changes allocator tuning; called before any thread starts.
+    unsafe { mallopt(M_MMAP_THRESHOLD, 256 * 1024) };
 }
 
 /// Stable device identity: the same machine and name always give the same UUID.
@@ -90,6 +101,7 @@ fn main() {
 }
 
 fn run(path: &std::path::Path) -> Result<(), String> {
+    fix_mmap_threshold();
     let config = Config::load(path)?;
     // SAFETY: the handler only stores to an atomic.
     unsafe {

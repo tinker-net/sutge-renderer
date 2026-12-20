@@ -53,7 +53,7 @@ impl Source {
     /// Fetch `uri` from byte `start`, keeping at most `capacity` bytes ahead.
     pub fn open(uri: &str, start: u64, capacity: usize, options: SourceOptions) -> Source {
         let shared = Arc::new(Shared {
-            state: Mutex::new(State { buf: VecDeque::new(), capacity: capacity.max(64 * 1024), offset: start, done: false, error: None, cancelled: false, socket: None }),
+            state: Mutex::new(State { buf: VecDeque::with_capacity(capacity.max(64 * 1024)), capacity: capacity.max(64 * 1024), offset: start, done: false, error: None, cancelled: false, socket: None }),
             changed: Condvar::new(),
         });
         let worker_shared = Arc::clone(&shared);
@@ -68,6 +68,10 @@ impl Source {
     pub fn set_capacity(&self, capacity: usize) {
         let mut s = self.shared.state.lock().unwrap();
         s.capacity = capacity.max(64 * 1024);
+        // Allocate the whole buffer once: growing by doubling would overshoot to the
+        // next power of two (16 MiB for 3 s of 352.8 kHz/32-bit).
+        let more = s.capacity.saturating_sub(s.buf.len());
+        s.buf.reserve_exact(more);
         self.shared.changed.notify_all();
     }
 
