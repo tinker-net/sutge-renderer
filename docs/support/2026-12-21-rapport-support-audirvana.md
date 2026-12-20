@@ -5,8 +5,8 @@ Raspberry Pi.
 
 ## 1. Résumé
 
-Ce rapport réunit deux séries de tests menées avec **Sutge Renderer**, un renderer UPnP écrit
-pour Audirvāna. Il enregistre chaque action SOAP, chaque requête audio et chaque fin de flux
+Ce rapport réunit deux séries de tests et des observations faites sur des podcasts, avec
+**Sutge Renderer**, un renderer UPnP écrit pour Audirvāna. Il enregistre chaque action SOAP, chaque requête audio et chaque fin de flux
 à la milliseconde.
 
 1. **DSD512 : micro-coupures précédées de « SDM filter has diverged ».** Le même morceau,
@@ -20,8 +20,12 @@ pour Audirvāna. Il enregistre chaque action SOAP, chaque requête audio et chaq
    `Stop` **38 ms plus tard**, suivi d'un `NextURI` vide puis d'un `CurrentURI` vide. Cette
    séquence est le **nettoyage normal de fin de file**. Elle n'indique pas une troncature.
    L'hypothèse d'un arrêt prématuré (H2 du fil) n'a pas été reproduite.
+3. **Podcasts : les problèmes observés se situent aussi côté Audirvāna** (§6). Le 19 décembre,
+   un épisode a été tronqué à 8:35 parce qu'Audirvāna n'a pas repris un téléchargement
+   interrompu. Le 20 décembre, son chargement de la source a ralenti, alors que le renderer
+   recevait l'audio exactement au rythme de la lecture.
 
-En annexe (§7), deux observations sans lien avec Audirvāna mais utiles pour interpréter les
+En annexe (§8), deux observations sans lien avec Audirvāna mais utiles pour interpréter les
 journaux : un message USB bénin du noyau à la fin de chaque file, et le comportement du DAC
 Topping E30 II Lite au réveil.
 
@@ -178,14 +182,61 @@ file**, envoyé quelques millisecondes **après** la fin naturelle. La voir dans
 prouve pas une troncature. Seul un `Stop` arrivant avant la fin naturelle le prouverait, et
 Sutge Renderer l'indique désormais directement (`stop at … of …`).
 
-**Cas réel de troncature, déjà documenté avec ce renderer :** le 19 décembre, un podcast a été
-coupé à 8:35. Le téléchargement par Audirvāna du MP3 source s'est interrompu (erreur HTTP/2
-côté CDN) et Audirvāna **n'a pas relancé la requête**. Son propre journal indique alors
-`UPnP trackId 36 ended for good at frame 181753528, 245.691267 s before its announced end`.
-Il a ensuite servi la piste tronquée, puis envoyé `Stop` et vidé la file. Pour l'auditeur,
-c'est exactement une « piste qui s'arrête trop tôt », sans faute du renderer.
+Le seul cas réel de piste arrêtée trop tôt observé avec ce renderer est celui d'un podcast,
+décrit au §6 : la cause était côté Audirvāna.
 
-## 6. Télécommande et erreurs WebSocket
+## 6. Podcasts : les erreurs se situent côté Audirvāna
+
+Deux sessions de podcasts (MP3 d'Internet, suréchantillonnés en PCM 352,8 kHz / 32 bits) ont
+montré des problèmes. Dans les deux cas, le journal du renderer montre qu'il a reçu et joué
+tout ce qu'Audirvāna lui a servi.
+
+### 6.1 Épisode tronqué à 8:35 (19 décembre)
+
+| Heure | Source | Événement |
+|---|---|---|
+| 02:27:43.051 | Audirvāna | En préchargeant l'épisode depuis le CDN du podcast : `the connection from byte 0 ended after 8388608 bytes in 0.3 s (24101 kB/s): Stream error in the HTTP/2 framing layer, the download fails` |
+| 02:27:46.601 | Audirvāna | `Fatal error reading audio file … aborting loading at frame 181753528` |
+| 02:37:31.826 | Audirvāna | `UPnP trackId 36 ended for good at frame 181753528, 245.691267 s before its announced end` |
+| 02:37:34 | renderer | Début de l'épisode, enchaîné sans silence |
+| 02:46:06 | renderer | Segment tronqué reçu en entier (1 454 028 268 octets), puis un segment de **44 octets** (en-tête WAV seul) |
+| 02:46:10 | Audirvāna → renderer | `Stop`, `NextURI` vide, `CurrentURI` vide, au lieu de passer à l'élément suivant de la file, pourtant déjà annoncé |
+
+- **Audirvāna n'a pas repris le téléchargement.** Une requête `Range: bytes=8388608-` vers le
+  même serveur, qui accepte les plages, aurait suffi.
+- **La troncature est silencieuse :** le journal la signale, mais l'interface montre une fin
+  normale. Environ **65 minutes** de l'épisode (74 min au total) ont été perdues.
+- **L'erreur du CDN était passagère :** quelques minutes plus tard, le même fichier s'est
+  téléchargé en entier depuis la Raspberry Pi, en HTTP/2 comme en HTTP/1.1.
+- **Le renderer a fait ce qu'il fallait :** lecture au rythme normal, enchaînement sans silence
+  des segments, arrêt seulement sur ordre d'Audirvāna. Aucun underrun ni reprise de la nuit.
+
+### 6.2 Chargement ralenti (20 décembre)
+
+Vers 23:22, pendant un autre épisode, l'interface d'Audirvāna a montré un **ralentissement du
+chargement** de la source. Côté renderer, au même moment :
+
+- l'audio arrivait d'Audirvāna exactement au rythme de la lecture : **2,83 Mo/s mesurés** pour
+  2,82 Mo/s nécessaires ;
+- le premier segment de 2 Gio (2 147 467 300 octets) a été reçu en entier (`complete`), et le
+  suivant s'est enchaîné sans silence ;
+- aucune erreur de téléchargement, aucune reprise, aucune troncature.
+
+Le ralentissement concernait donc le téléchargement de la source par Audirvāna depuis Internet.
+Cette fois, il n'a pas interrompu la lecture. S'il avait pris du retard sur la lecture ou s'était
+coupé, on serait retombé dans le cas du §6.1.
+
+Les trois brèves coupures entendues pendant ce podcast ne viennent pas d'Audirvāna. Elles ont
+été causées par une compilation lancée sur la Raspberry Pi pendant l'écoute (le tampon réseau
+du renderer était plein à ce moment-là), et sont hors sujet ici.
+
+### 6.3 Ce qui n'est pas une erreur
+
+Audirvāna découpe un long épisode en segments d'environ 2 Gio (12:40,9 chacun à 352,8 kHz /
+32 bits), servis chacun comme une URI distincte et enchaînés par `SetNextAVTransportURI`. Le
+renderer les joue sans silence : ce découpage est normal.
+
+## 7. Télécommande et erreurs WebSocket
 
 Pendant le test 2, Audirvāna était piloté par **un client Audirvāna Remote développé par
 l'utilisateur**, et non par l'application Android officielle. Ce client ne provoque pas les
@@ -197,9 +248,9 @@ déclencherait une réinitialisation de la session UPnP). Pour évaluer H4, il f
 test avec l'application Android officielle et vérifier si chaque `event websocket lost` ou
 HTTP 401 est suivi d'un `Stop`, d'URI vides ou de `audioTest.pcm` dans le journal du renderer.
 
-## 7. Annexes : observations sans lien avec Audirvāna
+## 8. Annexes : observations sans lien avec Audirvāna
 
-### 7.1 Message USB du noyau en fin de file
+### 8.1 Message USB du noyau en fin de file
 
 ```
 23:11:53.428 xhci_hcd 0000:01:00.0: ERROR Transfer event for disabled endpoint slot 2 ep 1
@@ -214,7 +265,7 @@ C'est une course bénigne dans le contrôleur USB de la Raspberry Pi à la ferme
 audio, alors que tout l'audio a déjà été joué. C'est une **conséquence** de la fermeture, pas
 la cause d'une coupure. Aucune action n'est prévue.
 
-### 7.2 Le Topping E30 II Lite au réveil
+### 8.2 Le Topping E30 II Lite au réveil
 
 Avec Audirvāna, le E30 II Lite ne semblait pas s'allumer depuis la veille au premier Play.
 Les mesures du 20 et du 21 décembre montrent pourquoi. Ce comportement vient du firmware du DAC,
@@ -240,7 +291,7 @@ Un seul Play suffit désormais : son à environ 2,2 s depuis la veille complète
 0,8 s dans la minute critique. Avec d'autres renderers, ou avec la sortie locale d'Audirvāna, le
 premier Play reste perdu avec ce DAC.
 
-## 8. Questions pour l'équipe Audirvāna
+## 9. Questions pour l'équipe Audirvāna
 
 1. **SDM en DSD512 :** une stabilisation du modulateur est-elle prévue pour les passages proches
    du niveau maximal ? Par exemple une marge de niveau avant la conversion, un modulateur d'ordre
@@ -254,7 +305,7 @@ premier Play reste perdu avec ce DAC.
 4. **Remote :** les erreurs `event websocket lost` et HTTP 401 de l'application Android
    peuvent-elles déclencher une réinitialisation de la session UPnP d'une zone active ?
 
-## 9. Données disponibles
+## 10. Données disponibles
 
 Les rapports détaillés et les journaux bruts sont dans le dépôt public de Sutge Renderer,
 [tinker-net/sutge-renderer](https://github.com/tinker-net/sutge-renderer), dossier
