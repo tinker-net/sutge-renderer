@@ -21,7 +21,10 @@ Audirvāna no mandó el Stop antes de tiempo.
 4. Las 12 descargas se completaron, no hubo reintentos ni underruns, y la suma de las
    duraciones coincide con el tiempo real transcurrido con una diferencia de 0,2 s (§4).
 5. El log de Audirvāna no tiene ningún error durante la sesión, y la aplicación no mostró
-   ningún aviso.
+   ningún aviso. **Matiz importante:** la sesión se controló con un cliente propio de
+   Audirvāna Remote, no con la app oficial de Android, y ese cliente no provoca los errores
+   de WebSocket. La falta de errores de Remote no dice nada, por tanto, sobre la app de
+   Android ni sobre la hipótesis H4 (§5).
 
 Es el mismo patrón que la captura con *Halcyon Digest* del 24 de noviembre a las 13:36:53: fin
 natural y, unos milisegundos después, la secuencia Stop → NextURI vacía → CurrentURI vacía.
@@ -35,6 +38,9 @@ natural.
   pista como una URI propia (`audio_f_N.wav`) y el renderer las encadena sin hueco con
   `SetNextAVTransportURI`.
 - **Raspberry Pi 4** con DietPi. DAC Topping E30 II Lite por USB.
+- **Mando:** un cliente propio de Audirvāna Remote, desarrollado por el autor de las pruebas,
+  en lugar de la app oficial Audirvāna Remote para Android. Con ese cliente no aparecen los
+  errores `Remote: event websocket lost` que provoca la app de Android.
 - **Sutge Renderer 0.1.0**, unidad temporal de systemd `sutge-renderer-test`, reiniciada a las
   22:15:42 con dos cambios que se publican junto a este informe:
   - **Memoria:** los búferes de audio se devuelven al sistema al parar (§6).
@@ -95,7 +101,7 @@ Duración calculada del tamaño del archivo: (bytes − 44 de cabecera WAV) / 2 
 `audio_f_184.wav` con el mismo título. Sonó la 184. El renderer reemplazó la siguiente pista sin
 problema.
 
-**Uso de Remote:** hubo cuatro cambios de volumen desde la app entre 22:18:07 y 22:18:09. Después
+**Uso de Remote:** hubo cuatro cambios de volumen desde el cliente propio entre 22:18:07 y 22:18:09. Después
 nadie tocó el mando. Esta sesión no sirve, por tanto, como prueba 6 («sin Remote»), aunque solo
 hubo actividad al principio.
 
@@ -114,9 +120,14 @@ Ninguno cae entre 22:17 y 23:12. No hubo ningún HTTP 401 en todo el día. No ap
 línea `ended for good` (el aviso que Audirvāna escribe cuando da una pista por terminada antes de
 tiempo, visto en la investigación del podcast del 19 de diciembre).
 
-Los fallos del WebSocket de Remote siguen apareciendo, pero esta noche no coinciden con ninguna
-operación sobre el renderer. Esto va contra la hipótesis H4 del hilo (que un fallo de Remote
-provoque un reinicio de la sesión UPnP), aunque una sola sesión no basta para descartarla.
+**La ausencia de errores de Remote durante la sesión se debe al mando usado**, no a que el
+problema haya desaparecido. La sesión se controló con el cliente propio, que no provoca los
+errores de WebSocket. Los errores de 19:00 a 21:25 son de antes de la sesión.
+
+Por eso esta sesión **no sirve para evaluar la hipótesis H4** del hilo (que un fallo de Remote
+provoque un reinicio de la sesión UPnP). Para eso hay que repetir la prueba con la app oficial de
+Android y buscar si cada `event websocket lost` o 401 va seguido de un `Stop`, URIs vacías o
+`audioTest.pcm` en el registro del renderer.
 
 ## 6. Memoria del renderer
 
@@ -150,6 +161,7 @@ Medido esta noche cada 5 s (`rss-2026-12-20.log`):
 | 4 | Disco completo + una pista añadida al final | Pendiente. Es la que más información da si el corte existe |
 | 5 | Varias pistas con gapless desactivado | Pendiente |
 | 6 | Disco completo sin tocar Remote | Pendiente (hoy hubo cambios de volumen al principio) |
+| — | Disco completo con la app oficial de Android | Pendiente: necesaria para evaluar H4 |
 
 ## 8. Datos
 
@@ -174,6 +186,12 @@ elapsed wall-clock time to within 0.2 s, so no audio was lost. There were no err
 Audirvāna's log during the session. Its only errors that day (three Remote WebSocket
 "Connection reset by peer" and one "malformed /view/stack request") happened more than 50
 minutes before it.
+
+Important caveat: the session was controlled with a custom Audirvāna Remote client written by
+the tester, not with the official Audirvāna Remote app for Android. That client does not trigger
+the WebSocket errors, so their absence here says nothing about the Android app, and this session
+cannot be used to evaluate whether Remote errors cause UPnP session resets (H4). That needs a
+repeat with the official Android app.
 
 This confirms that the Stop → empty NextURI → empty CurrentURI sequence is Audirvāna's normal
 end-of-queue cleanup and not by itself a sign of truncation. The early-stop hypothesis (H2) was
