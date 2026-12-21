@@ -75,6 +75,10 @@ extern "C" {
     fn snd_mixer_selem_id_set_name(id: *mut SelemId, name: *const c_char);
     fn snd_mixer_selem_id_set_index(id: *mut SelemId, index: c_uint);
     fn snd_mixer_find_selem(m: *mut SndMixer, id: *const SelemId) -> *mut MixerElem;
+    fn snd_mixer_first_elem(m: *mut SndMixer) -> *mut MixerElem;
+    fn snd_mixer_elem_next(e: *mut MixerElem) -> *mut MixerElem;
+    fn snd_mixer_selem_get_name(e: *mut MixerElem) -> *const c_char;
+    fn snd_mixer_selem_get_index(e: *mut MixerElem) -> c_uint;
     fn snd_mixer_selem_get_playback_volume_range(e: *mut MixerElem, min: *mut c_long, max: *mut c_long) -> c_int;
     fn snd_mixer_selem_get_playback_volume(e: *mut MixerElem, ch: c_int, v: *mut c_long) -> c_int;
     fn snd_mixer_selem_set_playback_volume_all(e: *mut MixerElem, v: c_long) -> c_int;
@@ -407,6 +411,11 @@ pub struct MixerLevel {
     pub muted: Option<bool>,
 }
 
+/// Mixer control names compared without the padding some DACs add.
+fn same_control(found: &str, wanted: &str) -> bool {
+    found.trim() == wanted.trim()
+}
+
 impl Mixer {
     /// `device` is the PCM name (hw:CARD=X,DEV=0); the mixer is on its card.
     pub fn open(device: &str, control: &str, index: u32) -> Result<Mixer, String> {
@@ -426,8 +435,23 @@ impl Mixer {
             check("allocating mixer id", snd_mixer_selem_id_malloc(&mut id))?;
             snd_mixer_selem_id_set_name(id, name.as_ptr());
             snd_mixer_selem_id_set_index(id, index);
-            let elem = snd_mixer_find_selem(handle, id);
+            let mut elem = snd_mixer_find_selem(handle, id);
             snd_mixer_selem_id_free(id);
+            if elem.is_null() {
+                // Some DACs pad the name: the Topping D10s calls it "D10s ".
+                let mut e = snd_mixer_first_elem(handle);
+                while !e.is_null() {
+                    let n = snd_mixer_selem_get_name(e);
+                    if !n.is_null()
+                        && snd_mixer_selem_get_index(e) == index
+                        && same_control(&std::ffi::CStr::from_ptr(n).to_string_lossy(), control)
+                    {
+                        elem = e;
+                        break;
+                    }
+                    e = snd_mixer_elem_next(e);
+                }
+            }
             if elem.is_null() {
                 return Err(format!("mixer control '{control}',{index} not found"));
             }
@@ -486,5 +510,15 @@ impl Drop for Mixer {
         unsafe {
             snd_mixer_close(self.handle);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn padded_control_names_match() {
+        assert!(super::same_control("D10s ", "D10s"));
+        assert!(super::same_control("E30 II Lite", "E30 II Lite"));
+        assert!(!super::same_control("D10s", "D10"));
     }
 }

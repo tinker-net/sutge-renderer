@@ -2,7 +2,7 @@
 Description=sutge-renderer, UPnP renderer for Audirvana
 Wants=network-online.target sound.target
 After=network-online.target sound.target
-Conflicts=sutge-render.service gmrender-audirvana.service
+Conflicts=sutge-render.service gmrender-audirvana.service gmediarender.service
 
 [Service]
 Type=simple
