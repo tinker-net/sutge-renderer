@@ -1,0 +1,37 @@
+# Extracto del "debug info" de Audirvāna (21-12-2026), solo la zona ligada a Sutge Renderer.
+# Se han quitado las otras zonas y los datos personales (nombre, MAC, cuenta de Qobuz, pistas en cola).
+# Corresponde a la prueba 1 (B 7.º orden, -3 dB).
+
+Audirvana Studio 3.5.0
+Running on HP HP EliteDesk 800 G3 DM 35W
+Linux 6.12.122+deb13-amd64 x86_64 x86_64 with 15.0GB physical RAM
+
+LOADING/DECODING:
+    Max audio buffers size: 12572MB
+    Multizone: capacity 3 (4 physical cores, 12572 MB buffers budget)
+
+=============== ZONE: RPiDSK ===============
+SIGNAL PROCESSING:
+    Convolver: OFF
+    Internal EQ: OFF
+    Crossfeed: OFF
+    Balance: OFF
+
+UPSAMPLING:
+    r8brain to DSD512 with filter type B 7th order
+    r8brain filter parameters
+    Bandwidth = 93.1%
+    Stop band attenuation 218dB
+    Phase linear
+
+AUDIO VOLUME:
+    Replay Gain: None
+    DSD upsampling safe volume reduction: -3dB
+
+Bound device: [UPnP] Sutge Renderer
+UPnP set capabilities
+    Maximum DSD rate set: DSD512
+    Universal gapless playback active: No
+UPnP capabilities
+    Can play native DSD: Yes
+    Volume control: dB (-127dB to 0dB)

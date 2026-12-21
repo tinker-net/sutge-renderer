@@ -13,6 +13,17 @@ y se cita el commit en el informe correspondiente.
 | Recuperación tras un underrun | Espera a juntar 1 s completo de audio antes de volver a sonar, lo que alarga el corte. Mejora prevista: reanudar con menos margen. | [2026-12-19 DSD512](investigations/2026-12-19-sdm-dsd512/README.md), §6 |
 | Instalación como servicio | Sigue funcionando como unidad temporal `sutge-renderer-test`. Si la Pi se reinicia, arranca Sutge-Render 0.3.0. | [2026-12-19 DSD512](investigations/2026-12-19-sdm-dsd512/README.md), §9 |
 
+## DSD512 y el modulador de Audirvāna
+
+Causa encontrada el 21-12: el orden alto del modulador (B7). Con 4.º orden (A o B) y −3 dB no
+hay aviso. Ver [2026-12-21](investigations/2026-12-21-modulador-dsd512/README.md).
+
+| Tema | Detalle |
+|---|---|
+| Elegir modulador para el uso diario | Decidir entre A4 y B4 a oído, y si DSD256 puede seguir con B7. |
+| Límite de orden | No se probaron los órdenes 5.º y 6.º con esta pista. |
+| Resultados en el foro | Publicar la respuesta a Jud con las pruebas del 21-12. |
+
 ## Pruebas del hilo «UPnP session lifecycle»
 
 | # | Prueba | Estado |

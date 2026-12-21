@@ -1,0 +1,127 @@
+Dec 21 23:12:38.714025 HWW-RPiDSK sutge-renderer[166269]: SetPlayMode NewPlayMode=NORMAL
+Dec 21 23:12:40.187936 HWW-RPiDSK sutge-renderer[166269]: SetAVTransportURI CurrentURI=http://192.168.0.232:21871/audirvana/z2/audio_f_272.dff CurrentURIMetaData=<947 bytes>
+Dec 21 23:12:40.188817 HWW-RPiDSK sutge-renderer[166269]: player: stop
+Dec 21 23:12:40.189213 HWW-RPiDSK sutge-renderer[166269]: Play Speed=1
+Dec 21 23:12:40.189359 HWW-RPiDSK sutge-renderer[166269]: player: play http://192.168.0.232:21871/audirvana/z2/audio_f_272.dff from 0 ms "césped falso"
+Dec 21 23:12:40.190503 HWW-RPiDSK sutge-renderer[166269]: GET audio_f_272.dff from byte 0: HTTP 200, length Some(938366850)
+Dec 21 23:12:40.371842 HWW-RPiDSK sutge-renderer[166269]: DSD512 (22579200 Hz) 2 ch -> DSD_U32_BE @ 705600 Hz, buffer 155232 frames, period 14112
+Dec 21 23:12:41.330695 HWW-RPiDSK sutge-renderer[166269]: player: the DAC went away 957 ms after being opened (writing to the device: No such device); waiting up to 10 s for it to come back
+Dec 21 23:12:41.332321 HWW-RPiDSK sutge-renderer[166269]: audio_f_272.dff: dropped at byte 13310016
+Dec 21 23:12:42.331335 HWW-RPiDSK sutge-renderer[166269]: player: the DAC is back; playing again from 0:00.583
+Dec 21 23:12:42.333593 HWW-RPiDSK sutge-renderer[166269]: GET audio_f_272.dff from byte 0: HTTP 200, length Some(938366850)
+Dec 21 23:12:42.384694 HWW-RPiDSK sutge-renderer[166269]: DSD512 (22579200 Hz) 2 ch -> DSD_U32_BE @ 705600 Hz, buffer 155232 frames, period 14112
+Dec 21 23:12:42.385866 HWW-RPiDSK sutge-renderer[166269]: audio_f_272.dff: dropped at byte 603816
+Dec 21 23:12:42.389072 HWW-RPiDSK sutge-renderer[166269]: GET audio_f_272.dff from byte 3291042: HTTP 206, length Some(935075808)
+Dec 21 23:12:45.251564 HWW-RPiDSK sutge-renderer[166269]: Pause
+Dec 21 23:12:45.254230 HWW-RPiDSK sutge-renderer[166269]: player: pause at 0:02.895 of 2:46.235
+Dec 21 23:12:47.111482 HWW-RPiDSK sutge-renderer[166269]: Stop
+Dec 21 23:12:47.113015 HWW-RPiDSK sutge-renderer[166269]: player: stop at 0:02.895 of 2:46.235
+Dec 21 23:12:47.113015 HWW-RPiDSK sutge-renderer[166269]: audio_f_272.dff: dropped at byte 34789026
+Dec 21 23:12:47.154711 HWW-RPiDSK sutge-renderer[166269]: SetNextAVTransportURI NextURI= NextURIMetaData=<0 bytes>
+Dec 21 23:12:47.154982 HWW-RPiDSK sutge-renderer[166269]: player: next = none
+Dec 21 23:12:47.156355 HWW-RPiDSK sutge-renderer[166269]: SetAVTransportURI CurrentURI= CurrentURIMetaData=<0 bytes>
+Dec 21 23:12:47.156647 HWW-RPiDSK sutge-renderer[166269]: player: stop
+Dec 21 23:12:49.157424 HWW-RPiDSK sutge-renderer[166269]: player: idle, memory trimmed
+Dec 21 23:14:39.373796 HWW-RPiDSK sutge-renderer[166269]: SetPlayMode NewPlayMode=NORMAL
+Dec 21 23:14:40.862372 HWW-RPiDSK sutge-renderer[166269]: SetAVTransportURI CurrentURI=http://192.168.0.232:21871/audirvana/z2/audio_f_273.dff CurrentURIMetaData=<947 bytes>
+Dec 21 23:14:40.863638 HWW-RPiDSK sutge-renderer[166269]: player: stop
+Dec 21 23:14:40.863912 HWW-RPiDSK sutge-renderer[166269]: Play Speed=1
+Dec 21 23:14:40.864054 HWW-RPiDSK sutge-renderer[166269]: player: play http://192.168.0.232:21871/audirvana/z2/audio_f_273.dff from 0 ms "césped falso"
+Dec 21 23:14:40.865949 HWW-RPiDSK sutge-renderer[166269]: GET audio_f_273.dff from byte 0: HTTP 200, length Some(938366850)
+Dec 21 23:14:41.046919 HWW-RPiDSK sutge-renderer[166269]: DSD512 (22579200 Hz) 2 ch -> DSD_U32_BE @ 705600 Hz, buffer 155232 frames, period 14112
+Dec 21 23:14:41.755350 HWW-RPiDSK sutge-renderer[166269]: player: the DAC went away 708 ms after being opened (recovering from underrun: Input/output error); waiting up to 10 s for it to come back
+Dec 21 23:14:41.756198 HWW-RPiDSK sutge-renderer[166269]: audio_f_273.dff: dropped at byte 10318448
+Dec 21 23:14:42.556537 HWW-RPiDSK sutge-renderer[166269]: player: the DAC is back; playing again from 0:00.279
+Dec 21 23:14:42.558309 HWW-RPiDSK sutge-renderer[166269]: GET audio_f_273.dff from byte 0: HTTP 200, length Some(938366850)
+Dec 21 23:14:42.613822 HWW-RPiDSK sutge-renderer[166269]: DSD512 (22579200 Hz) 2 ch -> DSD_U32_BE @ 705600 Hz, buffer 155232 frames, period 14112
+Dec 21 23:14:42.614213 HWW-RPiDSK sutge-renderer[166269]: audio_f_273.dff: dropped at byte 645808
+Dec 21 23:14:42.618178 HWW-RPiDSK sutge-renderer[166269]: GET audio_f_273.dff from byte 1575026: HTTP 206, length Some(936791824)
+Dec 21 23:16:49.587203 HWW-RPiDSK sutge-renderer[166269]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z2/audio_f_274.dff NextURIMetaData=<943 bytes>
+Dec 21 23:16:49.588547 HWW-RPiDSK sutge-renderer[166269]: player: next = http://192.168.0.232:21871/audirvana/z2/audio_f_274.dff "espectro"
+Dec 21 23:17:03.971000 HWW-RPiDSK sutge-renderer[166269]: Pause
+Dec 21 23:17:03.979714 HWW-RPiDSK sutge-renderer[166269]: player: pause at 2:21.039 of 2:46.235
+Dec 21 23:17:04.805707 HWW-RPiDSK sutge-renderer[166269]: Stop
+Dec 21 23:17:04.806145 HWW-RPiDSK sutge-renderer[166269]: player: stop at 2:21.039 of 2:46.235
+Dec 21 23:17:04.807265 HWW-RPiDSK sutge-renderer[166269]: audio_f_273.dff: dropped at byte 814764914
+Dec 21 23:17:04.850849 HWW-RPiDSK sutge-renderer[166269]: SetNextAVTransportURI NextURI= NextURIMetaData=<0 bytes>
+Dec 21 23:17:04.850849 HWW-RPiDSK sutge-renderer[166269]: player: next = none
+Dec 21 23:17:04.852667 HWW-RPiDSK sutge-renderer[166269]: SetAVTransportURI CurrentURI= CurrentURIMetaData=<0 bytes>
+Dec 21 23:17:04.852990 HWW-RPiDSK sutge-renderer[166269]: player: stop
+Dec 21 23:17:06.853858 HWW-RPiDSK sutge-renderer[166269]: player: idle, memory trimmed
+Dec 21 23:18:59.649138 HWW-RPiDSK sutge-renderer[166269]: SetPlayMode NewPlayMode=NORMAL
+Dec 21 23:19:01.144787 HWW-RPiDSK sutge-renderer[166269]: SetAVTransportURI CurrentURI=http://192.168.0.232:21871/audirvana/z2/audio_f_275.dff CurrentURIMetaData=<947 bytes>
+Dec 21 23:19:01.145573 HWW-RPiDSK sutge-renderer[166269]: player: stop
+Dec 21 23:19:01.146242 HWW-RPiDSK sutge-renderer[166269]: Play Speed=1
+Dec 21 23:19:01.146398 HWW-RPiDSK sutge-renderer[166269]: player: play http://192.168.0.232:21871/audirvana/z2/audio_f_275.dff from 0 ms "césped falso"
+Dec 21 23:19:01.147702 HWW-RPiDSK sutge-renderer[166269]: GET audio_f_275.dff from byte 0: HTTP 200, length Some(938366850)
+Dec 21 23:19:01.331528 HWW-RPiDSK sutge-renderer[166269]: DSD512 (22579200 Hz) 2 ch -> DSD_U32_BE @ 705600 Hz, buffer 155232 frames, period 14112
+Dec 21 23:19:01.777687 HWW-RPiDSK sutge-renderer[166269]: player: the DAC went away 446 ms after being opened (writing to the device: No such device); waiting up to 10 s for it to come back
+Dec 21 23:19:01.778023 HWW-RPiDSK sutge-renderer[166269]: audio_f_275.dff: dropped at byte 7280544
+Dec 21 23:19:02.779671 HWW-RPiDSK sutge-renderer[166269]: player: the DAC is back; playing again from 0:00.074
+Dec 21 23:19:02.781452 HWW-RPiDSK sutge-renderer[166269]: GET audio_f_275.dff from byte 0: HTTP 200, length Some(938366850)
+Dec 21 23:19:02.835791 HWW-RPiDSK sutge-renderer[166269]: DSD512 (22579200 Hz) 2 ch -> DSD_U32_BE @ 705600 Hz, buffer 155232 frames, period 14112
+Dec 21 23:19:02.837165 HWW-RPiDSK sutge-renderer[166269]: audio_f_275.dff: dropped at byte 553136
+Dec 21 23:19:02.841165 HWW-RPiDSK sutge-renderer[166269]: GET audio_f_275.dff from byte 417842: HTTP 206, length Some(937949008)
+Dec 21 23:21:00.663940 HWW-RPiDSK sutge-renderer[166269]: Pause
+Dec 21 23:21:00.666028 HWW-RPiDSK sutge-renderer[166269]: player: pause at 1:57.370 of 2:46.235
+Dec 21 23:21:01.549836 HWW-RPiDSK sutge-renderer[166269]: Stop
+Dec 21 23:21:01.549836 HWW-RPiDSK sutge-renderer[166269]: player: stop at 1:57.370 of 2:46.235
+Dec 21 23:21:01.550205 HWW-RPiDSK sutge-renderer[166269]: audio_f_275.dff: dropped at byte 680842034
+Dec 21 23:21:01.592885 HWW-RPiDSK sutge-renderer[166269]: SetNextAVTransportURI NextURI= NextURIMetaData=<0 bytes>
+Dec 21 23:21:01.592885 HWW-RPiDSK sutge-renderer[166269]: player: next = none
+Dec 21 23:21:01.594855 HWW-RPiDSK sutge-renderer[166269]: SetAVTransportURI CurrentURI= CurrentURIMetaData=<0 bytes>
+Dec 21 23:21:01.595215 HWW-RPiDSK sutge-renderer[166269]: player: stop
+Dec 21 23:21:03.596011 HWW-RPiDSK sutge-renderer[166269]: player: idle, memory trimmed
+Dec 21 23:21:05.274926 HWW-RPiDSK sutge-renderer[166269]: SetPlayMode NewPlayMode=NORMAL
+Dec 21 23:21:06.788470 HWW-RPiDSK sutge-renderer[166269]: SetAVTransportURI CurrentURI=http://192.168.0.232:21871/audirvana/z2/audio_f_276.dff CurrentURIMetaData=<947 bytes>
+Dec 21 23:21:06.789704 HWW-RPiDSK sutge-renderer[166269]: player: stop
+Dec 21 23:21:06.789992 HWW-RPiDSK sutge-renderer[166269]: Play Speed=1
+Dec 21 23:21:06.790127 HWW-RPiDSK sutge-renderer[166269]: player: play http://192.168.0.232:21871/audirvana/z2/audio_f_276.dff from 0 ms "césped falso"
+Dec 21 23:21:06.790460 HWW-RPiDSK sutge-renderer[166269]: player: the DAC was released 5.2 s ago and is suspended: it may be stuck silent, forcing it to reconnect
+Dec 21 23:21:07.564532 HWW-RPiDSK sutge-renderer[166269]: player: the DAC is back; playing again from 0:00.000
+Dec 21 23:21:07.566237 HWW-RPiDSK sutge-renderer[166269]: GET audio_f_276.dff from byte 0: HTTP 200, length Some(938366850)
+Dec 21 23:21:07.613241 HWW-RPiDSK sutge-renderer[166269]: DSD512 (22579200 Hz) 2 ch -> DSD_U32_BE @ 705600 Hz, buffer 155232 frames, period 14112
+Dec 21 23:22:06.524658 HWW-RPiDSK sutge-renderer[166269]: Pause
+Dec 21 23:22:06.528320 HWW-RPiDSK sutge-renderer[166269]: player: pause at 0:58.381 of 2:46.235
+Dec 21 23:23:50.366941 HWW-RPiDSK sutge-renderer[166269]: Stop
+Dec 21 23:23:50.368169 HWW-RPiDSK sutge-renderer[166269]: player: stop at 0:58.381 of 2:46.235
+Dec 21 23:23:50.368169 HWW-RPiDSK sutge-renderer[166269]: audio_f_276.dff: dropped at byte 348058498
+Dec 21 23:23:50.412910 HWW-RPiDSK sutge-renderer[166269]: SetNextAVTransportURI NextURI= NextURIMetaData=<0 bytes>
+Dec 21 23:23:50.412910 HWW-RPiDSK sutge-renderer[166269]: player: next = none
+Dec 21 23:23:50.414722 HWW-RPiDSK sutge-renderer[166269]: SetAVTransportURI CurrentURI= CurrentURIMetaData=<0 bytes>
+Dec 21 23:23:50.414888 HWW-RPiDSK sutge-renderer[166269]: player: stop
+Dec 21 23:23:52.415943 HWW-RPiDSK sutge-renderer[166269]: player: idle, memory trimmed
+Dec 21 23:24:07.343410 HWW-RPiDSK sutge-renderer[166269]: SetPlayMode NewPlayMode=NORMAL
+Dec 21 23:24:08.843303 HWW-RPiDSK sutge-renderer[166269]: SetAVTransportURI CurrentURI=http://192.168.0.232:21871/audirvana/z2/audio_f_277.dff CurrentURIMetaData=<947 bytes>
+Dec 21 23:24:08.844640 HWW-RPiDSK sutge-renderer[166269]: player: stop
+Dec 21 23:24:08.844917 HWW-RPiDSK sutge-renderer[166269]: Play Speed=1
+Dec 21 23:24:08.845043 HWW-RPiDSK sutge-renderer[166269]: player: play http://192.168.0.232:21871/audirvana/z2/audio_f_277.dff from 0 ms "césped falso"
+Dec 21 23:24:08.845608 HWW-RPiDSK sutge-renderer[166269]: player: the DAC was released 18.5 s ago and is suspended: it may be stuck silent, forcing it to reconnect
+Dec 21 23:24:09.612440 HWW-RPiDSK sutge-renderer[166269]: player: the DAC is back; playing again from 0:00.000
+Dec 21 23:24:09.613754 HWW-RPiDSK sutge-renderer[166269]: GET audio_f_277.dff from byte 0: HTTP 200, length Some(938366850)
+Dec 21 23:24:09.667437 HWW-RPiDSK sutge-renderer[166269]: DSD512 (22579200 Hz) 2 ch -> DSD_U32_BE @ 705600 Hz, buffer 155232 frames, period 14112
+Dec 21 23:26:17.031259 HWW-RPiDSK sutge-renderer[166269]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z2/audio_f_278.dff NextURIMetaData=<943 bytes>
+Dec 21 23:26:17.033008 HWW-RPiDSK sutge-renderer[166269]: player: next = http://192.168.0.232:21871/audirvana/z2/audio_f_278.dff "espectro"
+Dec 21 23:26:49.638298 HWW-RPiDSK sutge-renderer[166269]: Pause
+Dec 21 23:26:49.639272 HWW-RPiDSK sutge-renderer[166269]: player: pause at 2:39.467 of 2:46.235
+Dec 21 23:28:02.430539 HWW-RPiDSK sutge-renderer[166269]: Stop
+Dec 21 23:28:02.432223 HWW-RPiDSK sutge-renderer[166269]: player: stop at 2:39.467 of 2:46.235
+Dec 21 23:28:02.432223 HWW-RPiDSK sutge-renderer[166269]: audio_f_277.dff: dropped at byte 918409090
+Dec 21 23:28:02.470858 HWW-RPiDSK sutge-renderer[166269]: SetNextAVTransportURI NextURI= NextURIMetaData=<0 bytes>
+Dec 21 23:28:02.471281 HWW-RPiDSK sutge-renderer[166269]: player: next = none
+Dec 21 23:28:02.472645 HWW-RPiDSK sutge-renderer[166269]: SetAVTransportURI CurrentURI= CurrentURIMetaData=<0 bytes>
+Dec 21 23:28:02.472849 HWW-RPiDSK sutge-renderer[166269]: player: stop
+Dec 21 23:28:04.473766 HWW-RPiDSK sutge-renderer[166269]: player: idle, memory trimmed
+Dec 21 23:28:14.608668 HWW-RPiDSK sutge-renderer[166269]: SetPlayMode NewPlayMode=NORMAL
+Dec 21 23:28:16.104297 HWW-RPiDSK sutge-renderer[166269]: SetAVTransportURI CurrentURI=http://192.168.0.232:21871/audirvana/z2/audio_f_279.dff CurrentURIMetaData=<947 bytes>
+Dec 21 23:28:16.105773 HWW-RPiDSK sutge-renderer[166269]: player: stop
+Dec 21 23:28:16.105906 HWW-RPiDSK sutge-renderer[166269]: Play Speed=1
+Dec 21 23:28:16.106013 HWW-RPiDSK sutge-renderer[166269]: player: play http://192.168.0.232:21871/audirvana/z2/audio_f_279.dff from 0 ms "césped falso"
+Dec 21 23:28:16.106340 HWW-RPiDSK sutge-renderer[166269]: player: the DAC was released 13.7 s ago and is suspended: it may be stuck silent, forcing it to reconnect
+Dec 21 23:28:16.872258 HWW-RPiDSK sutge-renderer[166269]: player: the DAC is back; playing again from 0:00.000
+Dec 21 23:28:16.873894 HWW-RPiDSK sutge-renderer[166269]: GET audio_f_279.dff from byte 0: HTTP 200, length Some(938366850)
+Dec 21 23:28:16.924568 HWW-RPiDSK sutge-renderer[166269]: DSD512 (22579200 Hz) 2 ch -> DSD_U32_BE @ 705600 Hz, buffer 155232 frames, period 14112
+Dec 21 23:30:24.225402 HWW-RPiDSK sutge-renderer[166269]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z2/audio_f_280.dff NextURIMetaData=<943 bytes>
+Dec 21 23:30:24.233258 HWW-RPiDSK sutge-renderer[166269]: player: next = http://192.168.0.232:21871/audirvana/z2/audio_f_280.dff "espectro"
+Dec 21 23:30:52.594132 HWW-RPiDSK sutge-renderer[166269]: Pause
+Dec 21 23:30:52.596565 HWW-RPiDSK sutge-renderer[166269]: player: pause at 2:35.174 of 2:46.235

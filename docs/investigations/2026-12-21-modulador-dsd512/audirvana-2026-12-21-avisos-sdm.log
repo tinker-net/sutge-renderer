@@ -1,0 +1,5 @@
+# Avisos del modulador en el log de Audirvāna durante las pruebas del 21-12-2026
+# (copiados a mano por el usuario desde el log de Audirvāna; no hubo más avisos en esas pruebas)
+2026-12-21 23:15:05.618 [warning]: SDM filter has diverged on channel 0 => resetting it
+2026-12-21 23:19:25.903 [warning]: SDM filter has diverged on channel 0 => resetting it
+2026-12-21 23:21:31.526 [warning]: SDM filter has diverged on channel 0 => resetting it

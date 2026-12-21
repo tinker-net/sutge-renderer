@@ -123,6 +123,13 @@ computed, and the dropout is heard about 40 to 60 s later, when that passage rea
 bit-perfect renderer can neither cause nor fix this dropout: it is already in the bytes it
 receives.
 
+**Update, 21 December (after the forum replies):** the zone used **filter type B 7th order**
+(the same as C) with a **-3 dB** safe volume reduction before DSD upsampling, settings I had not
+taken into account. Same track, one change at a time: B7 at -3 dB and at -6 dB (two runs) give
+the warning at the same instant every time; **A 4th order and B 4th order at -3 dB give no
+warning**. The cause is the modulator's high order, not the headroom. Details in
+`docs/investigations/2026-12-21-modulador-dsd512/`.
+
 ## 5. Test 2: end of album and the Stop / empty-URI sequence
 
 Evening of 20 December 2026.
@@ -302,6 +309,9 @@ lost with this DAC.
 1. **SDM in DSD512:** is any stabilisation of the modulator planned for passages close to full
    scale? For example some headroom before conversion, a lower-order modulator as an option, or
    a reset without an audible discontinuity.
+   *Update: headroom before conversion and lower-order modulators already exist as settings
+   ("Safe volume reduction" and "DSD Sigma-Delta Modulator Filter Type"); a 4th-order modulator
+   removes the warning on this track. The question about a reset without a discontinuity stands.*
 2. **End of queue:** can you confirm that `Stop` → empty `NextURI` → empty `CurrentURI` is sent
    only after the renderer reports the end of playback? Under what conditions is `audioTest.pcm`
    assigned afterwards, and why not every time?
@@ -321,6 +331,8 @@ The detailed reports and raw logs are in Sutge Renderer's public repository,
 `docs/investigations/`:
 
 - `2026-12-19-sdm-dsd512/`: detailed report of test 1 (in Spanish) and the renderer logs.
+- `2026-12-21-modulador-dsd512/`: modulator order and safe volume reduction tests (in Spanish,
+  with an English summary), the renderer log, the SDM warnings and the debug info excerpt.
 - `2026-12-20-repeticion-disco-completo/`: detailed report of test 2 (in Spanish), the renderer
   log during the album, Audirvāna's errors that day, the kernel USB log and the E30 II Lite
   wake-up measurements.

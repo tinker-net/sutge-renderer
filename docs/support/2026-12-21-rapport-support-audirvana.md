@@ -126,6 +126,14 @@ journal au moment du calcul, et la coupure s'entend environ 40 à 60 s plus tard
 passage atteint le DAC. Un renderer bit-perfect ne peut ni provoquer ni corriger cette
 coupure : elle est déjà dans les octets reçus.
 
+**Mise à jour du 21 décembre (après les réponses du forum) :** la zone utilisait le **filtre
+de type B d'ordre 7** (identique au C) avec une **réduction de volume de sécurité de −3 dB**
+avant le suréchantillonnage DSD, réglages dont je n'avais pas tenu compte. Même morceau, un
+seul changement à la fois : B7 à −3 dB et à −6 dB (deux passages) donnent l'avertissement au
+même instant à chaque fois ; **A d'ordre 4 et B d'ordre 4 à −3 dB n'en donnent aucun**. La
+cause est l'ordre élevé du modulateur, pas la marge de niveau. Détails dans
+`docs/investigations/2026-12-21-modulador-dsd512/`.
+
 ## 5. Test 2 : fin d'album et séquence Stop / URI vides
 
 Soirée du 20 décembre 2026.
@@ -310,6 +318,10 @@ premier Play reste perdu avec ce DAC.
 1. **SDM en DSD512 :** une stabilisation du modulateur est-elle prévue pour les passages proches
    du niveau maximal ? Par exemple une marge de niveau avant la conversion, un modulateur d'ordre
    plus faible en option, ou un redémarrage sans discontinuité audible.
+   *Mise à jour : la marge avant conversion et les modulateurs d'ordre plus faible existent déjà
+   comme réglages (« Safe volume reduction » et « DSD Sigma-Delta Modulator Filter Type ») ; un
+   modulateur d'ordre 4 supprime l'avertissement sur ce morceau. La question d'un redémarrage
+   sans discontinuité reste posée.*
 2. **Fin de file :** pouvez-vous confirmer que `Stop` → `NextURI` vide → `CurrentURI` vide est
    envoyé uniquement après la fin de lecture signalée par le renderer ? Dans quelles conditions
    `audioTest.pcm` est-il ensuite assigné, et pourquoi pas systématiquement ?
@@ -330,6 +342,9 @@ Les rapports détaillés et les journaux bruts sont dans le dépôt public de Su
 `docs/investigations/` :
 
 - `2026-12-19-sdm-dsd512/` : rapport détaillé du test 1 (en espagnol) et journaux des renderers.
+- `2026-12-21-modulador-dsd512/` : essais d'ordre du modulateur et de réduction de volume (en
+  espagnol, avec un résumé en anglais), journal du renderer, avertissements SDM et extrait du
+  debug info.
 - `2026-12-20-repeticion-disco-completo/` : rapport détaillé du test 2 (en espagnol), journal du
   renderer pendant l'album, erreurs d'Audirvāna de la journée, journal USB du noyau et mesures
   du réveil du E30 II Lite.

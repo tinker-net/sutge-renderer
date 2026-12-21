@@ -181,6 +181,11 @@ convertir a DSD.
 
 ## 7. Recomendaciones
 
+> **Actualización del 21-12:** la zona usaba el modulador **B de 7.º orden** con −3 dB de
+> reducción segura, ajustes que aquí no se tuvieron en cuenta. Con un modulador de **4.º orden**
+> (A o B) y −3 dB el aviso desaparece; con B7 y −6 dB sigue saliendo. Ver
+> [2026-12-21-modulador-dsd512](../2026-12-21-modulador-dsd512/README.md).
+
 - **Para escuchar sin cortes:** pon esa música a **DSD256** en lugar de DSD512, para darle más
   margen al modulador. Si tu versión de Audirvāna permite elegir otro tipo de modulador o bajar
   un poco el nivel antes de convertir, también puede servir.
