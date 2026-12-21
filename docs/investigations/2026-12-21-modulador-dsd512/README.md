@@ -158,7 +158,9 @@ renderer pidió esa pista ya borrada: seis `404` y parada («UPnP failed to send
 found trackId 280» en el log de Audirvāna). **Corregido** (A-CTL-8): `SetAVTransportURI` con una
 pista nueva vacía la cola. Renderer reiniciado a las 23:54:22 con el arreglo.
 
-El aviso `event websocket lost` de las 23:40:44 no se puede atribuir: estaban conectados a la vez
-la app oficial y el cliente propio. No cuenta para H4.
+El aviso `event websocket lost` de las 23:40:44 lo provocó la app oficial de Android, según
+comprobó después el usuario (estaban conectados los dos controladores). En el renderer no hubo
+ninguna acción a esa hora: la última fue el `Stop` de las 23:37:33. Para H4 vale poco, porque no
+había nada sonando y no había sesión que pudiera reiniciarse.
 
 Registro: [sutge-renderer-2026-12-21-radio.log](sutge-renderer-2026-12-21-radio.log).
