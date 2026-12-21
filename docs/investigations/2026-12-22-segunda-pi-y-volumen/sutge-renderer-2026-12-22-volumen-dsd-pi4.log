@@ -1,0 +1,109 @@
+Dec 22 00:50:04.533841 HWW-RPiDSK sutge-renderer[224911]: SetPlayMode NewPlayMode=NORMAL
+Dec 22 00:50:05.310165 HWW-RPiDSK sutge-renderer[224911]: SetAVTransportURI CurrentURI=http://192.168.0.232:21871/audirvana/z5/audio_f_0.dff CurrentURIMetaData=<948 bytes>
+Dec 22 00:50:05.310577 HWW-RPiDSK sutge-renderer[224911]: player: stop
+Dec 22 00:50:05.311558 HWW-RPiDSK sutge-renderer[224911]: Play Speed=1
+Dec 22 00:50:05.311794 HWW-RPiDSK sutge-renderer[224911]: player: play http://192.168.0.232:21871/audirvana/z5/audio_f_0.dff from 0 ms "Electric My Icebox"
+Dec 22 00:50:05.313767 HWW-RPiDSK sutge-renderer[224911]: GET audio_f_0.dff from byte 0: HTTP 200, length Some(383545474)
+Dec 22 00:50:05.315037 HWW-RPiDSK sutge-renderer[224911]: player: DSD: mixer to its maximum, level 0.00 dB kept for PCM
+Dec 22 00:50:05.516357 HWW-RPiDSK sutge-renderer[224911]: DSD256 (11289600 Hz) 2 ch -> DSD_U32_BE @ 352800 Hz, buffer 77616 frames, period 7056
+Dec 22 00:50:05.642032 HWW-RPiDSK sutge-renderer[224911]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z5/audio_f_1.dff NextURIMetaData=<742 bytes>
+Dec 22 00:50:05.661750 HWW-RPiDSK sutge-renderer[224911]: player: next = http://192.168.0.232:21871/audirvana/z5/audio_f_1.dff "Qui va matar la Manuela a Wad-Ras?"
+Dec 22 00:50:06.207673 HWW-RPiDSK sutge-renderer[224911]: player: the DAC went away 683 ms after being opened (writing to the device: No such device); waiting up to 10 s for it to come back
+Dec 22 00:50:06.207673 HWW-RPiDSK sutge-renderer[224911]: audio_f_0.dff: dropped at byte 10020160
+Dec 22 00:50:06.208649 HWW-RPiDSK sutge-renderer[224911]: ALSA lib confmisc.c:165:(snd_config_get_card) Cannot get card index for Lite
+Dec 22 00:50:06.208998 HWW-RPiDSK sutge-renderer[224911]: player: DSD volume: attaching mixer: No such device
+Dec 22 00:50:07.011374 HWW-RPiDSK sutge-renderer[224911]: player: the DAC is back; playing again from 0:00.817
+Dec 22 00:50:07.011374 HWW-RPiDSK sutge-renderer[224911]: ALSA lib confmisc.c:165:(snd_config_get_card) Cannot get card index for Lite
+Dec 22 00:50:07.011374 HWW-RPiDSK sutge-renderer[224911]: player: DSD volume: attaching mixer: No such device
+Dec 22 00:50:07.013624 HWW-RPiDSK sutge-renderer[224911]: GET audio_f_0.dff from byte 0: HTTP 200, length Some(383545474)
+Dec 22 00:50:07.014810 HWW-RPiDSK sutge-renderer[224911]: ALSA lib confmisc.c:165:(snd_config_get_card) Cannot get card index for Lite
+Dec 22 00:50:07.014810 HWW-RPiDSK sutge-renderer[224911]: player: DSD volume: attaching mixer: No such device
+Dec 22 00:50:07.015500 HWW-RPiDSK sutge-renderer[224911]: ALSA lib confmisc.c:165:(snd_config_get_card) Cannot get card index for Lite
+Dec 22 00:50:07.015825 HWW-RPiDSK sutge-renderer[224911]: audio_f_0.dff: dropped at byte 15928
+Dec 22 00:50:07.016037 HWW-RPiDSK sutge-renderer[224911]: ALSA lib confmisc.c:165:(snd_config_get_card) Cannot get card index for Lite
+Dec 22 00:50:07.016037 HWW-RPiDSK sutge-renderer[224911]: player: DSD volume: attaching mixer: No such device
+Dec 22 00:50:07.216205 HWW-RPiDSK sutge-renderer[224911]: player: the DAC is back; playing again from 0:00.817
+Dec 22 00:50:07.216643 HWW-RPiDSK sutge-renderer[224911]: player: mixer back to 0.00 dB
+Dec 22 00:50:07.218698 HWW-RPiDSK sutge-renderer[224911]: GET audio_f_0.dff from byte 0: HTTP 200, length Some(383545474)
+Dec 22 00:50:07.219927 HWW-RPiDSK sutge-renderer[224911]: player: DSD: mixer to its maximum, level 0.00 dB kept for PCM
+Dec 22 00:50:07.271012 HWW-RPiDSK sutge-renderer[224911]: DSD256 (11289600 Hz) 2 ch -> DSD_U32_BE @ 352800 Hz, buffer 77616 frames, period 7056
+Dec 22 00:50:07.271565 HWW-RPiDSK sutge-renderer[224911]: audio_f_0.dff: dropped at byte 603816
+Dec 22 00:50:07.275292 HWW-RPiDSK sutge-renderer[224911]: GET audio_f_0.dff from byte 2306026: HTTP 206, length Some(381239448)
+Dec 22 00:50:09.779949 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=36
+Dec 22 00:50:09.779949 HWW-RPiDSK sutge-renderer[224911]: SetVolume: ignored, DSD is playing (dsd_volume=off)
+Dec 22 00:50:09.786455 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=36
+Dec 22 00:50:09.786455 HWW-RPiDSK sutge-renderer[224911]: SetVolume: ignored, DSD is playing (dsd_volume=off)
+Dec 22 00:50:12.112328 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=53
+Dec 22 00:50:12.112328 HWW-RPiDSK sutge-renderer[224911]: SetVolume: ignored, DSD is playing (dsd_volume=off)
+Dec 22 00:50:12.121318 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=49
+Dec 22 00:50:12.121318 HWW-RPiDSK sutge-renderer[224911]: SetVolume: ignored, DSD is playing (dsd_volume=off)
+Dec 22 00:50:12.130612 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=58
+Dec 22 00:50:12.130612 HWW-RPiDSK sutge-renderer[224911]: SetVolume: ignored, DSD is playing (dsd_volume=off)
+Dec 22 00:50:12.136726 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=63
+Dec 22 00:50:12.136726 HWW-RPiDSK sutge-renderer[224911]: SetVolume: ignored, DSD is playing (dsd_volume=off)
+Dec 22 00:50:12.154983 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=67
+Dec 22 00:50:12.154983 HWW-RPiDSK sutge-renderer[224911]: SetVolume: ignored, DSD is playing (dsd_volume=off)
+Dec 22 00:50:12.160920 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=70
+Dec 22 00:50:12.160920 HWW-RPiDSK sutge-renderer[224911]: SetVolume: ignored, DSD is playing (dsd_volume=off)
+Dec 22 00:50:12.168325 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=74
+Dec 22 00:50:12.168325 HWW-RPiDSK sutge-renderer[224911]: SetVolume: ignored, DSD is playing (dsd_volume=off)
+Dec 22 00:50:12.181499 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=78
+Dec 22 00:50:12.181499 HWW-RPiDSK sutge-renderer[224911]: SetVolume: ignored, DSD is playing (dsd_volume=off)
+Dec 22 00:50:12.205093 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=81
+Dec 22 00:50:12.205463 HWW-RPiDSK sutge-renderer[224911]: SetVolume: ignored, DSD is playing (dsd_volume=off)
+Dec 22 00:50:12.216308 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=88
+Dec 22 00:50:12.216308 HWW-RPiDSK sutge-renderer[224911]: SetVolume: ignored, DSD is playing (dsd_volume=off)
+Dec 22 00:50:12.226179 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=91
+Dec 22 00:50:12.226179 HWW-RPiDSK sutge-renderer[224911]: SetVolume: ignored, DSD is playing (dsd_volume=off)
+Dec 22 00:50:12.245435 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=94
+Dec 22 00:50:12.245435 HWW-RPiDSK sutge-renderer[224911]: SetVolume: ignored, DSD is playing (dsd_volume=off)
+Dec 22 00:50:12.252296 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=95
+Dec 22 00:50:12.252296 HWW-RPiDSK sutge-renderer[224911]: SetVolume: ignored, DSD is playing (dsd_volume=off)
+Dec 22 00:50:12.268761 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=100
+Dec 22 00:50:12.268761 HWW-RPiDSK sutge-renderer[224911]: SetVolume: ignored, DSD is playing (dsd_volume=off)
+Dec 22 00:50:12.426884 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=100
+Dec 22 00:50:12.426884 HWW-RPiDSK sutge-renderer[224911]: SetVolume: ignored, DSD is playing (dsd_volume=off)
+Dec 22 00:50:18.456896 HWW-RPiDSK sutge-renderer[224911]: Stop
+Dec 22 00:50:18.467728 HWW-RPiDSK sutge-renderer[224911]: player: stop at 0:11.655 of 2:15.893
+Dec 22 00:50:18.468166 HWW-RPiDSK sutge-renderer[224911]: audio_f_0.dff: dropped at byte 42214762
+Dec 22 00:50:18.476492 HWW-RPiDSK sutge-renderer[224911]: player: mixer back to 0.00 dB
+Dec 22 00:50:18.511308 HWW-RPiDSK sutge-renderer[224911]: SetNextAVTransportURI NextURI= NextURIMetaData=<0 bytes>
+Dec 22 00:50:18.511781 HWW-RPiDSK sutge-renderer[224911]: player: next = none
+Dec 22 00:50:18.512549 HWW-RPiDSK sutge-renderer[224911]: SetAVTransportURI CurrentURI= CurrentURIMetaData=<0 bytes>
+Dec 22 00:50:18.512716 HWW-RPiDSK sutge-renderer[224911]: player: stop
+Dec 22 00:50:20.513568 HWW-RPiDSK sutge-renderer[224911]: player: idle, memory trimmed
+Dec 22 00:50:34.205183 HWW-RPiDSK sutge-renderer[224911]: SetPlayMode NewPlayMode=NORMAL
+Dec 22 00:50:34.323474 HWW-RPiDSK sutge-renderer[224911]: SetAVTransportURI CurrentURI=http://192.168.0.232:21871/audirvana/z5/audio_f_2.wav CurrentURIMetaData=<947 bytes>
+Dec 22 00:50:34.323854 HWW-RPiDSK sutge-renderer[224911]: player: stop
+Dec 22 00:50:34.324849 HWW-RPiDSK sutge-renderer[224911]: Play Speed=1
+Dec 22 00:50:34.325015 HWW-RPiDSK sutge-renderer[224911]: player: play http://192.168.0.232:21871/audirvana/z5/audio_f_2.wav from 0 ms "Electric My Icebox"
+Dec 22 00:50:34.325281 HWW-RPiDSK sutge-renderer[224911]: player: the DAC was released 15.9 s ago and is suspended: it may be stuck silent, forcing it to reconnect
+Dec 22 00:50:35.095999 HWW-RPiDSK sutge-renderer[224911]: player: the DAC is back; playing again from 0:00.000
+Dec 22 00:50:35.098842 HWW-RPiDSK sutge-renderer[224911]: GET audio_f_2.wav from byte 0: HTTP 200, length Some(383545388)
+Dec 22 00:50:35.163882 HWW-RPiDSK sutge-renderer[224911]: PCM 352800 Hz 32-bit 2 ch -> S32_LE @ 352800 Hz, buffer 77616 frames, period 7056
+Dec 22 00:50:35.776354 HWW-RPiDSK sutge-renderer[224911]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z5/audio_f_3.wav NextURIMetaData=<741 bytes>
+Dec 22 00:50:35.778609 HWW-RPiDSK sutge-renderer[224911]: player: next = http://192.168.0.232:21871/audirvana/z5/audio_f_3.wav "Qui va matar la Manuela a Wad-Ras?"
+Dec 22 00:50:37.250248 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=36
+Dec 22 00:50:37.256565 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=36
+Dec 22 00:50:38.690537 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=43
+Dec 22 00:50:38.708227 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=47
+Dec 22 00:50:38.715362 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=48
+Dec 22 00:50:38.721945 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=50
+Dec 22 00:50:38.742067 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=51
+Dec 22 00:50:38.751532 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=52
+Dec 22 00:50:38.770647 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=53
+Dec 22 00:50:38.814995 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=54
+Dec 22 00:50:38.978495 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=55
+Dec 22 00:50:38.984076 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=55
+Dec 22 00:50:40.998386 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=65
+Dec 22 00:50:41.017481 HWW-RPiDSK sutge-renderer[224911]: SetVolume DesiredVolume=68
+Dec 22 00:50:42.340560 HWW-RPiDSK sutge-renderer[224911]: Pause
+Dec 22 00:50:42.348675 HWW-RPiDSK sutge-renderer[224911]: player: pause at 0:06.901 of 2:15.893
+Dec 22 00:50:43.390676 HWW-RPiDSK sutge-renderer[224911]: Stop
+Dec 22 00:50:43.391837 HWW-RPiDSK sutge-renderer[224911]: player: stop at 0:06.901 of 2:15.893
+Dec 22 00:50:43.391837 HWW-RPiDSK sutge-renderer[224911]: audio_f_2.wav: dropped at byte 28675628
+Dec 22 00:50:43.430911 HWW-RPiDSK sutge-renderer[224911]: SetNextAVTransportURI NextURI= NextURIMetaData=<0 bytes>
+Dec 22 00:50:43.430911 HWW-RPiDSK sutge-renderer[224911]: player: next = none
+Dec 22 00:50:43.432433 HWW-RPiDSK sutge-renderer[224911]: SetAVTransportURI CurrentURI= CurrentURIMetaData=<0 bytes>
+Dec 22 00:50:43.432700 HWW-RPiDSK sutge-renderer[224911]: player: stop
+Dec 22 00:50:45.433600 HWW-RPiDSK sutge-renderer[224911]: player: idle, memory trimmed

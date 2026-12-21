@@ -5,7 +5,10 @@ A UPnP AV renderer built for Audirvāna, and only for it, written from scratch i
 - Bit-perfect PCM (WAV, 16/24/32-bit) and native DSD (DFF, DSD64 to DSD512),
   straight to ALSA `hw:`. Samples are only moved into the container the DAC
   takes (for example 16-bit into the top of S32_LE); they are never changed.
-- Volume only through the DAC's hardware mixer.
+- Volume only through the DAC's hardware mixer. Audirvāna's percentage follows
+  loudness (50 % ≈ −18 dB). With DSD the mixer goes to 0 dB, changes are ignored and
+  your level comes back for PCM (`dsd_volume=off`, the default): DACs such as the
+  Topping D10s play DSD at full level whatever the mixer says.
 - Implements exactly what Audirvāna uses: see [the specification](docs/audirvana-spec.md),
   which was written from captures of Audirvāna 3.5.0 driving a renderer.
 - No dependencies besides libasound: discovery (SSDP), control (SOAP), events
@@ -39,10 +42,11 @@ sudo install -m 644 dist/sutge-renderer.service /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now sutge-renderer
 ```
 
-The unit conflicts with `sutge-render` and `gmrender-audirvana`: only one
-renderer can hold the DAC.
+The unit conflicts with `sutge-render`, `gmrender-audirvana` and DietPi's
+`gmediarender`: only one renderer can hold the DAC.
 
-For a Topping E30 II Lite that should go to standby when idle and wake up on Play:
+For a Topping USB DAC (E30 II Lite, D10s) that should go to standby when idle and
+wake up on Play:
 
 ```sh
 sudo install -m 644 dist/90-topping-usb-dac.rules /etc/udev/rules.d/

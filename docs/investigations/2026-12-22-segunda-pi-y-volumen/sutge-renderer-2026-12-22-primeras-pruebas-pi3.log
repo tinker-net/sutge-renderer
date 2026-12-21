@@ -1,0 +1,68 @@
+Dec 22 00:22:36.199135 HWW-RPiBDRM systemd[1]: Started sutge-renderer.service - sutge-renderer, UPnP renderer for Audirvana.
+Dec 22 00:22:36.289124 HWW-RPiBDRM sutge-renderer[956]: sutge-renderer 0.1.0: 'HWW-RPiBDRM' uuid:99149ec6-b27d-4577-8910-a562809a22ec at http://192.168.0.185:49200/description.xml, output hw:CARD=D10s,DEV=0
+Dec 22 00:22:38.289791 HWW-RPiBDRM sutge-renderer[956]: player: idle, memory trimmed
+Dec 22 00:22:53.052425 HWW-RPiBDRM sutge-renderer[956]: SetVolumeDB DesiredVolume=-6144
+Dec 22 00:22:53.496919 HWW-RPiBDRM sutge-renderer[956]: SetVolumeDB DesiredVolume=-5888
+Dec 22 00:25:32.594806 HWW-RPiBDRM sutge-renderer[956]: SetVolume DesiredVolume=3
+Dec 22 00:25:32.694166 HWW-RPiBDRM sutge-renderer[956]: SetVolume DesiredVolume=3
+Dec 22 00:25:33.705882 HWW-RPiBDRM sutge-renderer[956]: SetPlayMode NewPlayMode=NORMAL
+Dec 22 00:25:33.952043 HWW-RPiBDRM sutge-renderer[956]: SetAVTransportURI CurrentURI=http://192.168.0.232:21871/audirvana/z4/audio_f_0.wav CurrentURIMetaData=<647 bytes>
+Dec 22 00:25:33.952594 HWW-RPiBDRM sutge-renderer[956]: player: stop
+Dec 22 00:25:33.988746 HWW-RPiBDRM sutge-renderer[956]: Play Speed=1
+Dec 22 00:25:33.988746 HWW-RPiBDRM sutge-renderer[956]: player: play http://192.168.0.232:21871/audirvana/z4/audio_f_0.wav from 0 ms "Qui va matar la Manuela a Wad-Ras?"
+Dec 22 00:25:34.028099 HWW-RPiBDRM sutge-renderer[956]: GET audio_f_0.wav from byte 0: HTTP 200, length Some(2147467300)
+Dec 22 00:25:34.082749 HWW-RPiBDRM sutge-renderer[956]: PCM 352800 Hz 32-bit 2 ch -> S32_LE @ 352800 Hz, buffer 77616 frames, period 7056
+Dec 22 00:25:34.981077 HWW-RPiBDRM sutge-renderer[956]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z4/audio_f_1.wav NextURIMetaData=<647 bytes>
+Dec 22 00:25:34.983631 HWW-RPiBDRM sutge-renderer[956]: player: next = http://192.168.0.232:21871/audirvana/z4/audio_f_1.wav "Qui va matar la Manuela a Wad-Ras?"
+Dec 22 00:28:05.525126 HWW-RPiBDRM sutge-renderer[956]: Pause
+Dec 22 00:28:05.531329 HWW-RPiBDRM sutge-renderer[956]: player: pause at 2:30.659 of 12:40.865
+Dec 22 00:28:06.081202 HWW-RPiBDRM sutge-renderer[956]: Stop
+Dec 22 00:28:06.081802 HWW-RPiBDRM sutge-renderer[956]: player: stop at 2:30.659 of 12:40.865
+Dec 22 00:28:06.082365 HWW-RPiBDRM sutge-renderer[956]: audio_f_0.wav: dropped at byte 434536748
+Dec 22 00:28:06.131255 HWW-RPiBDRM sutge-renderer[956]: SetNextAVTransportURI NextURI= NextURIMetaData=<0 bytes>
+Dec 22 00:28:06.131255 HWW-RPiBDRM sutge-renderer[956]: player: next = none
+Dec 22 00:28:06.136658 HWW-RPiBDRM sutge-renderer[956]: SetAVTransportURI CurrentURI= CurrentURIMetaData=<0 bytes>
+Dec 22 00:28:06.136658 HWW-RPiBDRM sutge-renderer[956]: player: stop
+Dec 22 00:28:08.138021 HWW-RPiBDRM sutge-renderer[956]: player: idle, memory trimmed
+Dec 22 00:29:36.897538 HWW-RPiBDRM sutge-renderer[956]: SetPlayMode NewPlayMode=NORMAL
+Dec 22 00:29:37.018579 HWW-RPiBDRM sutge-renderer[956]: SetAVTransportURI CurrentURI=http://192.168.0.232:21871/audirvana/z4/audio_f_4.wav CurrentURIMetaData=<945 bytes>
+Dec 22 00:29:37.018579 HWW-RPiBDRM sutge-renderer[956]: player: stop
+Dec 22 00:29:37.026477 HWW-RPiBDRM sutge-renderer[956]: Play Speed=1
+Dec 22 00:29:37.027259 HWW-RPiBDRM sutge-renderer[956]: player: play http://192.168.0.232:21871/audirvana/z4/audio_f_4.wav from 0 ms "Electric My Icebox"
+Dec 22 00:29:37.035735 HWW-RPiBDRM sutge-renderer[956]: GET audio_f_4.wav from byte 0: HTTP 200, length Some(23971628)
+Dec 22 00:29:37.145018 HWW-RPiBDRM sutge-renderer[956]: PCM 44100 Hz 16-bit 2 ch -> S32_LE @ 44100 Hz, buffer 9702 frames, period 882
+Dec 22 00:29:37.334082 HWW-RPiBDRM sutge-renderer[956]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z4/audio_f_5.wav NextURIMetaData=<965 bytes>
+Dec 22 00:29:37.342593 HWW-RPiBDRM sutge-renderer[956]: player: next = http://192.168.0.232:21871/audirvana/z4/audio_f_5.wav "How Can I Explain What She Does to Me?"
+Dec 22 00:30:08.487771 HWW-RPiBDRM sutge-renderer[956]: Pause
+Dec 22 00:30:08.491165 HWW-RPiBDRM sutge-renderer[956]: player: pause at 0:31.250 of 2:15.893
+Dec 22 00:30:11.871207 HWW-RPiBDRM sutge-renderer[956]: Stop
+Dec 22 00:30:11.873698 HWW-RPiBDRM sutge-renderer[956]: player: stop at 0:31.250 of 2:15.893
+Dec 22 00:30:11.873698 HWW-RPiBDRM sutge-renderer[956]: audio_f_4.wav: dropped at byte 6612276
+Dec 22 00:30:11.920978 HWW-RPiBDRM sutge-renderer[956]: SetNextAVTransportURI NextURI= NextURIMetaData=<0 bytes>
+Dec 22 00:30:11.921589 HWW-RPiBDRM sutge-renderer[956]: player: next = none
+Dec 22 00:30:11.926195 HWW-RPiBDRM sutge-renderer[956]: SetAVTransportURI CurrentURI= CurrentURIMetaData=<0 bytes>
+Dec 22 00:30:11.926703 HWW-RPiBDRM sutge-renderer[956]: player: stop
+Dec 22 00:30:13.927483 HWW-RPiBDRM sutge-renderer[956]: player: idle, memory trimmed
+Dec 22 00:30:48.597717 HWW-RPiBDRM sutge-renderer[956]: SetPlayMode NewPlayMode=NORMAL
+Dec 22 00:30:49.380424 HWW-RPiBDRM sutge-renderer[956]: SetAVTransportURI CurrentURI=http://192.168.0.232:21871/audirvana/z4/audio_f_6.dff CurrentURIMetaData=<948 bytes>
+Dec 22 00:30:49.381195 HWW-RPiBDRM sutge-renderer[956]: player: stop
+Dec 22 00:30:49.386834 HWW-RPiBDRM sutge-renderer[956]: Play Speed=1
+Dec 22 00:30:49.387490 HWW-RPiBDRM sutge-renderer[956]: player: play http://192.168.0.232:21871/audirvana/z4/audio_f_6.dff from 0 ms "Electric My Icebox"
+Dec 22 00:30:49.393693 HWW-RPiBDRM sutge-renderer[956]: GET audio_f_6.dff from byte 0: HTTP 200, length Some(383545474)
+Dec 22 00:30:49.509311 HWW-RPiBDRM sutge-renderer[956]: DSD256 (11289600 Hz) 2 ch -> DSD_U32_BE @ 352800 Hz, buffer 77616 frames, period 7056
+Dec 22 00:30:50.265702 HWW-RPiBDRM sutge-renderer[956]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z4/audio_f_7.dff NextURIMetaData=<968 bytes>
+Dec 22 00:30:50.273755 HWW-RPiBDRM sutge-renderer[956]: player: next = http://192.168.0.232:21871/audirvana/z4/audio_f_7.dff "How Can I Explain What She Does to Me?"
+Dec 22 00:30:51.066463 HWW-RPiBDRM sutge-renderer[956]: Pause
+Dec 22 00:30:51.075723 HWW-RPiBDRM sutge-renderer[956]: player: pause at 0:01.005 of 2:15.893
+Dec 22 00:30:55.220356 HWW-RPiBDRM sutge-renderer[956]: SetVolume DesiredVolume=0
+Dec 22 00:30:55.248269 HWW-RPiBDRM sutge-renderer[956]: SetVolume DesiredVolume=0
+Dec 22 00:31:09.087139 HWW-RPiBDRM sutge-renderer[956]: SetNextAVTransportURI NextURI=http://192.168.0.232:21871/audirvana/z4/audio_f_8.dff NextURIMetaData=<968 bytes>
+Dec 22 00:31:09.089035 HWW-RPiBDRM sutge-renderer[956]: player: next = http://192.168.0.232:21871/audirvana/z4/audio_f_8.dff "How Can I Explain What She Does to Me?"
+Dec 22 00:31:20.319966 HWW-RPiBDRM sutge-renderer[956]: Stop
+Dec 22 00:31:20.319966 HWW-RPiBDRM sutge-renderer[956]: player: stop at 0:01.005 of 2:15.893
+Dec 22 00:31:20.326007 HWW-RPiBDRM sutge-renderer[956]: audio_f_6.dff: dropped at byte 11910658
+Dec 22 00:31:20.367811 HWW-RPiBDRM sutge-renderer[956]: SetNextAVTransportURI NextURI= NextURIMetaData=<0 bytes>
+Dec 22 00:31:20.368305 HWW-RPiBDRM sutge-renderer[956]: player: next = none
+Dec 22 00:31:20.373850 HWW-RPiBDRM sutge-renderer[956]: SetAVTransportURI CurrentURI= CurrentURIMetaData=<0 bytes>
+Dec 22 00:31:20.374329 HWW-RPiBDRM sutge-renderer[956]: player: stop
+Dec 22 00:31:22.375096 HWW-RPiBDRM sutge-renderer[956]: player: idle, memory trimmed
