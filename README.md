@@ -45,7 +45,7 @@ renderer can hold the DAC.
 For a Topping E30 II Lite that should go to standby when idle and wake up on Play:
 
 ```sh
-sudo install -m 644 dist/90-topping-e30ii-lite-autosuspend.rules /etc/udev/rules.d/
+sudo install -m 644 dist/90-topping-usb-dac.rules /etc/udev/rules.d/
 sudo udevadm control --reload && sudo udevadm trigger --action=add --subsystem-match=usb
 ```
 

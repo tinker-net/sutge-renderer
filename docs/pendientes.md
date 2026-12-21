@@ -13,6 +13,13 @@ y se cita el commit en el informe correspondiente.
 | Recuperación tras un underrun | Espera a juntar 1 s completo de audio antes de volver a sonar, lo que alarga el corte. Mejora prevista: reanudar con menos margen. | [2026-12-19 DSD512](investigations/2026-12-19-sdm-dsd512/README.md), §6 |
 | Instalación como servicio | Sigue funcionando como unidad temporal `sutge-renderer-test`. Si la Pi se reinicia, arranca Sutge-Render 0.3.0. | [2026-12-19 DSD512](investigations/2026-12-19-sdm-dsd512/README.md), §9 |
 
+## Segunda Pi (Pi 3B «HWW-RPiBDRM», D10s, WiFi)
+
+| Tema | Detalle |
+|---|---|
+| Prueba de escucha | Instalado el 22-12 sin reproducir nada aún. Probar PCM y DSD256 (máximo del D10s) desde Audirvāna y mirar underruns: la Pi 3B solo tiene WiFi y comparte el bus USB 2.0. |
+| Despertar del D10s | No se sabe si el D10s tiene el «minuto mudo» del E30. Si al dar Play tras un Stop no suena, poner `wake_reset_seconds=75` (la regla udev ya da el permiso). |
+
 ## DSD512 y el modulador de Audirvāna
 
 Causa encontrada el 21-12: el orden alto del modulador (B7). Con 4.º orden (A o B) y −3 dB no

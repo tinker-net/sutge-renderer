@@ -1,0 +1,25 @@
+# Topping USB DACs (Thesycon USB ID 152a:8750, shared by the E30 II Lite and the D10s).
+# Install as /etc/udev/rules.d/90-topping-usb-dac.rules, then:
+#   sudo udevadm control --reload && sudo udevadm trigger --action=add --attr-match=idVendor=152a
+#
+# Runs on every "add" of the USB device itself (not its interfaces), so it is applied
+# again each time the DAC re-enumerates, which it does when it wakes up.
+
+ACTION!="add", GOTO="topping_usb_dac_end"
+SUBSYSTEM!="usb", GOTO="topping_usb_dac_end"
+ENV{DEVTYPE}!="usb_device", GOTO="topping_usb_dac_end"
+ATTR{idVendor}!="152a", GOTO="topping_usb_dac_end"
+ATTR{idProduct}!="8750", GOTO="topping_usb_dac_end"
+# 152a:8750 is Thesycon's generic ID, also used by other brands.
+ATTR{manufacturer}!="Topping", GOTO="topping_usb_dac_end"
+
+# Let the kernel suspend the DAC 2 s after no one is playing, so it goes to standby,
+# and resume it (waking the DAC) when a player opens it.
+TEST=="power/control", ATTR{power/autosuspend_delay_ms}="2000", ATTR{power/control}="auto"
+
+# Let the renderer (group audio) force a reconnect by writing "authorized": the E30 II
+# Lite, woken within 60 s of being suspended, stays silent until it reconnects
+# (A-DAC-2, wake_reset_seconds). Harmless for DACs that do not need it.
+RUN+="/bin/chgrp audio /sys%p/authorized", RUN+="/bin/chmod g+w /sys%p/authorized"
+
+LABEL="topping_usb_dac_end"

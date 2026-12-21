@@ -22,6 +22,15 @@ requirement (`A-…`) and has a test.
   Open issues are listed in `docs/pendientes.md`: add new ones there and remove
   them when fixed.
 - Work as `dietpi` (group `audio`); `sudo` needs no password.
+- Second renderer (since 2026-12-22): Raspberry Pi 3 Model B «HWW-RPiBDRM», 192.168.0.185,
+  on Wi-Fi only, DAC Topping D10s (`hw:CARD=D10s,DEV=0`, native DSD up to DSD256, mixer
+  `D10s ` with a trailing space). Installed as the real service `sutge-renderer`
+  (`/usr/local/bin`, `/etc/sutge-renderer.conf`, UUID kept from the gmediarender it
+  replaced); every other optional service there is disabled. Reach it from this Pi with
+  `dbclient -i ~/.ssh/id_dropbear dietpi@192.168.0.185` (Dropbear: no OpenSSH, no scp;
+  copy files with `dbclient … 'sudo tee <path>' < file`). The same aarch64 binary runs on both.
+- Renderer names shown in Audirvāna: `HWW-RPiDSK` (this Pi, UUID pinned in the config so
+  Audirvāna keeps its zone) and `HWW-RPiBDRM` (the Pi 3).
 - Captures and Audirvāna logs used for the spec are in `~/audirvana-capture`.
 
 ## Repository
