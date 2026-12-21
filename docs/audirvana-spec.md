@@ -62,6 +62,11 @@ Requirements:
   Audirvāna sends it after every track change and before every Stop.
 - **A-CTL-5** `SetVolumeDB` and `GetVolumeDBRange` use the DAC mixer's real dB
   scale, in 1/256 dB units. The percentage and dB interfaces must agree with each other.
+- **A-CTL-9** `SetVolume`/`GetVolume` (percent) follow loudness when the mixer has a
+  dB scale, as alsamixer maps volumes (60 dB per decade: 50 % ≈ −18 dB). Mapping the
+  percentage evenly over the raw steps left only 80–90 % usable with a −127 to 0 dB
+  control (user, 2026-12-22). `GetVolume` answers the percentage last set while the
+  mixer is still at the step it left.
 - **A-CTL-6** `Seek` with `REL_TIME` must resume in well under a second (see A-HTTP-5).
 - **A-CTL-7** Audirvāna parks a test URI after each Stop and before each track,
   and never plays it: `audioTest.pcm`, `audio/L16;channels=2;rate=44100`,

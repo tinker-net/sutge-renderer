@@ -29,6 +29,9 @@ struct State {
     seen_advanced: u64,
     seen_error: Option<String>,
     start_ms: u64,
+    /// The mixer step the last SetVolume left and the percentage it asked for,
+    /// so GetVolume answers the same number back (A-CTL-9).
+    volume: Option<(i64, i64)>,
 }
 
 pub struct Renderer {
@@ -383,7 +386,16 @@ impl Renderer {
         })
     }
 
-    fn volume_percent(level: &crate::alsa::MixerLevel) -> u64 {
+    /// A-CTL-9: the percentage follows loudness when the control has a dB scale.
+    fn volume_percent(&self, level: &crate::alsa::MixerLevel) -> u64 {
+        if let Some((raw, percent)) = self.state.lock().unwrap().volume {
+            if raw == level.raw {
+                return percent as u64;
+            }
+        }
+        if let Some((db, min, max)) = level.centidb {
+            return centidb_to_percent(db, min, max) as u64;
+        }
         let span = (level.raw_max - level.raw_min).max(1);
         (((level.raw - level.raw_min) * 100 + span / 2) / span).clamp(0, 100) as u64
     }
@@ -402,11 +414,16 @@ impl Renderer {
                 let level = mixer.level().map_err(|_| Reply::Fault(501, "Cannot read the volume"))?;
                 let failed = |_| Reply::Fault(501, "Cannot set the volume");
                 Ok(match name {
-                    "GetVolume" => Reply::Ok(vec![("CurrentVolume", Self::volume_percent(&level).to_string())]),
+                    "GetVolume" => Reply::Ok(vec![("CurrentVolume", self.volume_percent(&level).to_string())]),
                     "SetVolume" => {
                         let v: i64 = a.arg("DesiredVolume").and_then(|v| v.trim().parse().ok()).filter(|v| (0..=100).contains(v)).ok_or(Reply::Fault(402, "Invalid volume"))?;
-                        let raw = level.raw_min + (v * (level.raw_max - level.raw_min) + 50) / 100;
-                        mixer.set_raw(raw).map_err(failed)?;
+                        if let Some((_, min, max)) = level.centidb {
+                            mixer.set_centidb(percent_to_centidb(v, min, max)).map_err(failed)?;
+                        } else {
+                            mixer.set_raw(level.raw_min + (v * (level.raw_max - level.raw_min) + 50) / 100).map_err(failed)?;
+                        }
+                        let now = mixer.level().map_err(failed)?;
+                        self.state.lock().unwrap().volume = Some((now.raw, v));
                         self.changed(Service::RenderingControl);
                         Reply::Ok(vec![])
                     }
@@ -497,7 +514,7 @@ impl Renderer {
                 let mut vars = vec![("PresetNameList", "FactoryDefaults".to_string())];
                 let mut channel = Vec::new();
                 if let Some(l) = level {
-                    channel.push(("Volume", Self::volume_percent(&l).to_string()));
+                    channel.push(("Volume", self.volume_percent(&l).to_string()));
                     if let Some((db, _, _)) = l.centidb {
                         channel.push(("VolumeDB", to_256(db).to_string()));
                     }
@@ -514,6 +531,31 @@ impl Renderer {
             ],
         }
     }
+}
+
+/// Percentage to hundredths of a dB, as alsamixer maps volumes: 60 dB per decade
+/// of the slider, so 50 % is about -18 dB, 25 % about -35 dB and 10 % about -58 dB,
+/// instead of spreading the steps evenly (with a 127 dB range that left only the
+/// top 20 % audible).
+fn percent_to_centidb(percent: i64, min: i64, max: i64) -> i64 {
+    if percent <= 0 || max <= min {
+        return if percent <= 0 { min } else { max };
+    }
+    if percent >= 100 {
+        return max;
+    }
+    let floor = 10f64.powf((min - max) as f64 / 6000.0);
+    let norm = percent as f64 / 100.0 * (1.0 - floor) + floor;
+    ((max as f64 + 6000.0 * norm.log10()).round() as i64).clamp(min, max)
+}
+
+fn centidb_to_percent(centidb: i64, min: i64, max: i64) -> i64 {
+    if max <= min {
+        return 100;
+    }
+    let floor = 10f64.powf((min - max) as f64 / 6000.0);
+    let norm = (10f64.powf((centidb - max) as f64 / 6000.0) - floor) / (1.0 - floor);
+    (norm * 100.0).round().clamp(0.0, 100.0) as i64
 }
 
 fn to_256(centidb: i64) -> i64 {
@@ -575,6 +617,20 @@ mod tests {
         assert!(rx.try_iter().any(|c| matches!(c, Command::SetNext(None))));
         assert!(r.state.lock().unwrap().next_uri.is_empty());
         assert_eq!(r.state.lock().unwrap().uri, format!("{base}audio_r_281.dff"));
+    }
+
+    #[test]
+    fn volume_percent_follows_loudness() {
+        let (min, max) = (-12_700, 0); // E30 II Lite and D10s: -127 to 0 dB
+        assert_eq!(percent_to_centidb(0, min, max), min);
+        assert_eq!(percent_to_centidb(100, min, max), max);
+        assert!((-1_850..=-1_750).contains(&percent_to_centidb(50, min, max)));
+        assert!((-5_900..=-5_750).contains(&percent_to_centidb(10, min, max)));
+        for p in 0..=100 {
+            let db = percent_to_centidb(p, min, max);
+            assert_eq!(centidb_to_percent(db, min, max), p, "{p} %");
+        }
+        assert!((0..=100).all(|p| percent_to_centidb(p, min, max) <= percent_to_centidb(p + 1, min, max)));
     }
 
     #[test]
