@@ -66,6 +66,10 @@ Requirements:
 - **A-CTL-7** Audirvāna parks a test URI after each Stop and before each track,
   and never plays it: `audioTest.pcm`, `audio/L16;channels=2;rate=44100`,
   DLNA.ORG_PN=LPCM. Accepting it must not open the DAC or fetch the URI.
+- **A-CTL-8** `SetAVTransportURI` with a new track drops the queued track. Audirvāna
+  does not always clear it first: on 2026-12-21 at 23:37:25 it sent `Stop` and a radio
+  URI with `audio_f_280` still queued, and when the radio ended at once the renderer
+  asked for that deleted track (six `404`s).
 
 ## 3. Events (GENA)
 

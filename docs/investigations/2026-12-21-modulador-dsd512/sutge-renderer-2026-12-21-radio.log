@@ -1,0 +1,39 @@
+Dec 21 23:37:25.901980 HWW-RPiDSK sutge-renderer[166269]: Stop
+Dec 21 23:37:25.905823 HWW-RPiDSK sutge-renderer[166269]: player: stop at 2:37.840 of 2:46.235
+Dec 21 23:37:25.905823 HWW-RPiDSK sutge-renderer[166269]: audio_f_279.dff: dropped at byte 909490306
+Dec 21 23:37:25.990835 HWW-RPiDSK sutge-renderer[166269]: SetAVTransportURI CurrentURI=http://192.168.0.232:21871/audirvana/z2/audio_r_281.dff CurrentURIMetaData=<765 bytes>
+Dec 21 23:37:25.991771 HWW-RPiDSK sutge-renderer[166269]: player: stop
+Dec 21 23:37:25.992868 HWW-RPiDSK sutge-renderer[166269]: Play Speed=1
+Dec 21 23:37:25.993470 HWW-RPiDSK sutge-renderer[166269]: player: play http://192.168.0.232:21871/audirvana/z2/audio_r_281.dff from 0 ms "mp3, 44100 Hz, stereo, 96 kb/s"
+Dec 21 23:37:25.995466 HWW-RPiDSK sutge-renderer[166269]: GET audio_r_281.dff from byte 0: HTTP 200, length Some(9223372036854759546)
+Dec 21 23:37:25.995651 HWW-RPiDSK sutge-renderer[166269]: audio_r_281.dff: response closed at byte 130
+Dec 21 23:37:25.997626 HWW-RPiDSK sutge-renderer[166269]: GET audio_r_281.dff from byte 130: HTTP 206, length Some(9223372036854759416)
+Dec 21 23:37:25.997954 HWW-RPiDSK sutge-renderer[166269]: audio_r_281.dff: response closed at byte 130
+Dec 21 23:37:26.004876 HWW-RPiDSK sutge-renderer[166269]: DSD512 (22579200 Hz) 2 ch -> DSD_U32_BE @ 705600 Hz, buffer 155232 frames, period 14112
+Dec 21 23:37:26.006451 HWW-RPiDSK sutge-renderer[166269]: GET audio_f_280.dff from byte 0: HTTP 404, length Some(48)
+Dec 21 23:37:26.006743 HWW-RPiDSK sutge-renderer[166269]: audio_f_280.dff: response failed at byte 0: HTTP 404 for http://192.168.0.232:21871/audirvana/z2/audio_f_280.dff
+Dec 21 23:37:26.006743 HWW-RPiDSK sutge-renderer[166269]: HTTP 404 for http://192.168.0.232:21871/audirvana/z2/audio_f_280.dff; resuming at byte 0
+Dec 21 23:37:26.007764 HWW-RPiDSK sutge-renderer[166269]: GET audio_f_280.dff from byte 0: HTTP 404, length Some(48)
+Dec 21 23:37:26.007903 HWW-RPiDSK sutge-renderer[166269]: audio_f_280.dff: response failed at byte 0: HTTP 404 for http://192.168.0.232:21871/audirvana/z2/audio_f_280.dff
+Dec 21 23:37:26.007903 HWW-RPiDSK sutge-renderer[166269]: HTTP 404 for http://192.168.0.232:21871/audirvana/z2/audio_f_280.dff; resuming at byte 0
+Dec 21 23:37:26.109205 HWW-RPiDSK sutge-renderer[166269]: GET audio_f_280.dff from byte 0: HTTP 404, length Some(48)
+Dec 21 23:37:26.109477 HWW-RPiDSK sutge-renderer[166269]: audio_f_280.dff: response failed at byte 0: HTTP 404 for http://192.168.0.232:21871/audirvana/z2/audio_f_280.dff
+Dec 21 23:37:26.109477 HWW-RPiDSK sutge-renderer[166269]: HTTP 404 for http://192.168.0.232:21871/audirvana/z2/audio_f_280.dff; resuming at byte 0
+Dec 21 23:37:26.230708 HWW-RPiDSK sutge-renderer[166269]: Play Speed=1
+Dec 21 23:37:26.310574 HWW-RPiDSK sutge-renderer[166269]: GET audio_f_280.dff from byte 0: HTTP 404, length Some(48)
+Dec 21 23:37:26.310913 HWW-RPiDSK sutge-renderer[166269]: audio_f_280.dff: response failed at byte 0: HTTP 404 for http://192.168.0.232:21871/audirvana/z2/audio_f_280.dff
+Dec 21 23:37:26.310913 HWW-RPiDSK sutge-renderer[166269]: HTTP 404 for http://192.168.0.232:21871/audirvana/z2/audio_f_280.dff; resuming at byte 0
+Dec 21 23:37:26.612090 HWW-RPiDSK sutge-renderer[166269]: GET audio_f_280.dff from byte 0: HTTP 404, length Some(48)
+Dec 21 23:37:26.612487 HWW-RPiDSK sutge-renderer[166269]: audio_f_280.dff: response failed at byte 0: HTTP 404 for http://192.168.0.232:21871/audirvana/z2/audio_f_280.dff
+Dec 21 23:37:26.612487 HWW-RPiDSK sutge-renderer[166269]: HTTP 404 for http://192.168.0.232:21871/audirvana/z2/audio_f_280.dff; resuming at byte 0
+Dec 21 23:37:27.014321 HWW-RPiDSK sutge-renderer[166269]: GET audio_f_280.dff from byte 0: HTTP 404, length Some(48)
+Dec 21 23:37:27.015860 HWW-RPiDSK sutge-renderer[166269]: audio_f_280.dff: response failed at byte 0: HTTP 404 for http://192.168.0.232:21871/audirvana/z2/audio_f_280.dff
+Dec 21 23:37:27.015860 HWW-RPiDSK sutge-renderer[166269]: playback stopped: HTTP 404 for http://192.168.0.232:21871/audirvana/z2/audio_f_280.dff
+Dec 21 23:37:29.016904 HWW-RPiDSK sutge-renderer[166269]: player: idle, memory trimmed
+Dec 21 23:37:32.849655 HWW-RPiDSK sutge-renderer[166269]: Pause
+Dec 21 23:37:33.613009 HWW-RPiDSK sutge-renderer[166269]: Stop
+Dec 21 23:37:33.613009 HWW-RPiDSK sutge-renderer[166269]: player: stop
+Dec 21 23:37:33.819524 HWW-RPiDSK sutge-renderer[166269]: SetNextAVTransportURI NextURI= NextURIMetaData=<0 bytes>
+Dec 21 23:37:33.819944 HWW-RPiDSK sutge-renderer[166269]: player: next = none
+Dec 21 23:37:33.821276 HWW-RPiDSK sutge-renderer[166269]: SetAVTransportURI CurrentURI= CurrentURIMetaData=<0 bytes>
+Dec 21 23:37:33.821552 HWW-RPiDSK sutge-renderer[166269]: player: stop

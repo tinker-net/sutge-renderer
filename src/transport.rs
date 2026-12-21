@@ -221,7 +221,15 @@ impl Renderer {
                     st.parked = false;
                     st.uri = uri.clone();
                     st.metadata = metadata.clone();
+                    // A-CTL-8: a new current track drops the queued one, which
+                    // belonged to the old queue.
+                    let had_next = !st.next_uri.is_empty();
+                    st.next_uri.clear();
+                    st.next_metadata.clear();
                     drop(st);
+                    if had_next {
+                        self.send(Command::SetNext(None));
+                    }
                     if was_playing {
                         self.send(Command::Play { track: Self::track(&uri, &metadata), start_ms: 0 });
                     } else {
@@ -546,6 +554,27 @@ mod tests {
         assert_eq!(didl_duration(gapless), None);
         let negative = r#"<DIDL-Lite><item><res duration="-132885:-21:-28.000">x</res></item></DIDL-Lite>"#;
         assert_eq!(didl_duration(negative), None);
+    }
+
+    #[test]
+    fn new_current_uri_drops_the_queued_track() {
+        use std::sync::mpsc::channel;
+        let (tx, rx) = channel();
+        let mixer = MixerConfig { device: String::new(), control: None, index: 0 };
+        let r = Renderer::new(tx, Arc::new(Mutex::new(Status::default())), mixer, true);
+        let act = |name: &str, args: &[(&str, &str)]| Action {
+            name: name.into(),
+            args: args.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(),
+        };
+        let base = "http://192.168.0.232:21871/audirvana/z2/";
+        r.handle(Service::AvTransport, &act("SetAVTransportURI", &[("CurrentURI", &format!("{base}audio_f_279.dff"))]));
+        r.handle(Service::AvTransport, &act("SetNextAVTransportURI", &[("NextURI", &format!("{base}audio_f_280.dff"))]));
+        while rx.try_recv().is_ok() {}
+        // 2026-12-21 23:37:25: Stop, then the radio, with no empty NextURI in between.
+        r.handle(Service::AvTransport, &act("SetAVTransportURI", &[("CurrentURI", &format!("{base}audio_r_281.dff"))]));
+        assert!(rx.try_iter().any(|c| matches!(c, Command::SetNext(None))));
+        assert!(r.state.lock().unwrap().next_uri.is_empty());
+        assert_eq!(r.state.lock().unwrap().uri, format!("{base}audio_r_281.dff"));
     }
 
     #[test]

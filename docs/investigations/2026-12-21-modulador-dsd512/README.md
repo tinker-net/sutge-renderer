@@ -144,3 +144,21 @@ server's), and 3 dB of extra headroom does not
 prevent it. Dropping to 4th order removes it, with type A or B. The cause is the modulator's
 high order, not the type or the headroom. No underruns or network interruptions on the renderer
 side in any run.
+
+## 9. Después de las pruebas: la radio en DSD512 (23:37)
+
+Con el upsampling aún en DSD512, el usuario puso una radio. Audirvāna sirvió `audio_r_281.dff`
+con solo los 130 bytes de la cabecera DFF y contestó fin de flujo («UPnP live read: 0 is neither
+decoded nor at the decoded edge, answering end of stream»). Es el fallo ya conocido de la 3.5 con
+la radio en DSD (A-FMT-4 de la especificación): **para la radio hay que usar PCM**.
+
+El renderer lo empeoró: conservaba en cola «espectro» (`audio_f_280`), puesta a las 23:30:24.
+Audirvāna mandó `Stop` y la URI de la radio sin vaciar antes la cola, y al terminar la radio el
+renderer pidió esa pista ya borrada: seis `404` y parada («UPnP failed to send file info for not
+found trackId 280» en el log de Audirvāna). **Corregido** (A-CTL-8): `SetAVTransportURI` con una
+pista nueva vacía la cola. Renderer reiniciado a las 23:54:22 con el arreglo.
+
+El aviso `event websocket lost` de las 23:40:44 no se puede atribuir: estaban conectados a la vez
+la app oficial y el cliente propio. No cuenta para H4.
+
+Registro: [sutge-renderer-2026-12-21-radio.log](sutge-renderer-2026-12-21-radio.log).
