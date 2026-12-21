@@ -14,6 +14,9 @@ pub struct MixerConfig {
     pub device: String,
     pub control: Option<String>,
     pub index: u32,
+    /// The user's level while DSD plays (A-CTL-10): shown instead of the mixer's,
+    /// and volume changes are ignored until the player puts it back.
+    pub held: Arc<Mutex<Option<crate::alsa::MixerLevel>>>,
 }
 
 #[derive(Default)]
@@ -400,18 +403,27 @@ impl Renderer {
         (((level.raw - level.raw_min) * 100 + span / 2) / span).clamp(0, 100) as u64
     }
 
+    /// A-CTL-10: while DSD plays, the level shown is the one kept for PCM.
+    fn shown(&self, real: crate::alsa::MixerLevel) -> crate::alsa::MixerLevel {
+        self.mixer.held.lock().unwrap().unwrap_or(real)
+    }
+
     fn rendering(&self, a: &Action) -> Reply {
         if let Some(ch) = a.arg("Channel") {
             if ch != "Master" {
                 return Reply::Fault(402, "Invalid channel");
             }
         }
+        if matches!(a.name.as_str(), "SetVolume" | "SetVolumeDB") && self.mixer.held.lock().unwrap().is_some() {
+            log!("{}: ignored, DSD is playing (dsd_volume=off)", a.name);
+            return Reply::Ok(vec![]);
+        }
         let result = match a.name.as_str() {
             "ListPresets" => return Reply::Ok(vec![("CurrentPresetNameList", "FactoryDefaults".into())]),
             "SelectPreset" => return Reply::Ok(vec![]),
             name => (|| -> Result<Reply, Reply> {
                 let mixer = self.mixer()?;
-                let level = mixer.level().map_err(|_| Reply::Fault(501, "Cannot read the volume"))?;
+                let level = self.shown(mixer.level().map_err(|_| Reply::Fault(501, "Cannot read the volume"))?);
                 let failed = |_| Reply::Fault(501, "Cannot set the volume");
                 Ok(match name {
                     "GetVolume" => Reply::Ok(vec![("CurrentVolume", self.volume_percent(&level).to_string())]),
@@ -510,7 +522,7 @@ impl Renderer {
                 vec![("LastChange", last_change(AVT, &vars, &[]))]
             }
             Service::RenderingControl => {
-                let level = self.mixer.control.as_ref().and_then(|c| Mixer::open(&self.mixer.device, c, self.mixer.index).ok()).and_then(|m| m.level().ok());
+                let level = self.mixer.control.as_ref().and_then(|c| Mixer::open(&self.mixer.device, c, self.mixer.index).ok()).and_then(|m| m.level().ok()).map(|l| self.shown(l));
                 let mut vars = vec![("PresetNameList", "FactoryDefaults".to_string())];
                 let mut channel = Vec::new();
                 if let Some(l) = level {
@@ -602,7 +614,7 @@ mod tests {
     fn new_current_uri_drops_the_queued_track() {
         use std::sync::mpsc::channel;
         let (tx, rx) = channel();
-        let mixer = MixerConfig { device: String::new(), control: None, index: 0 };
+        let mixer = MixerConfig { device: String::new(), control: None, index: 0, held: Arc::default() };
         let r = Renderer::new(tx, Arc::new(Mutex::new(Status::default())), mixer, true);
         let act = |name: &str, args: &[(&str, &str)]| Action {
             name: name.into(),
@@ -631,6 +643,27 @@ mod tests {
             assert_eq!(centidb_to_percent(db, min, max), p, "{p} %");
         }
         assert!((0..=100).all(|p| percent_to_centidb(p, min, max) <= percent_to_centidb(p + 1, min, max)));
+    }
+
+    #[test]
+    fn volume_is_left_alone_while_dsd_plays() {
+        use std::sync::mpsc::channel;
+        let (tx, _rx) = channel();
+        let held: Arc<Mutex<Option<crate::alsa::MixerLevel>>> = Arc::default();
+        // No mixer configured: a volume change that got through would fail with 501.
+        let mixer = MixerConfig { device: String::new(), control: None, index: 0, held: Arc::clone(&held) };
+        let r = Renderer::new(tx, Arc::new(Mutex::new(Status::default())), mixer, true);
+        let set = Action { name: "SetVolume".into(), args: vec![("Channel".into(), "Master".into()), ("DesiredVolume".into(), "50".into())] };
+        assert!(matches!(r.handle(Service::RenderingControl, &set), Reply::Fault(501, _)));
+        let user = crate::alsa::MixerLevel { raw: 104, raw_min: 0, raw_max: 127, centidb: Some((-2_300, -12_700, 0)), muted: Some(false) };
+        *held.lock().unwrap() = Some(user);
+        assert!(matches!(r.handle(Service::RenderingControl, &set), Reply::Ok(_)));
+        let mut full = user;
+        full.raw = 127;
+        full.centidb = Some((0, -12_700, 0));
+        assert_eq!(r.shown(full).raw, 104, "the level kept for PCM is the one shown");
+        *held.lock().unwrap() = None;
+        assert!(matches!(r.handle(Service::RenderingControl, &set), Reply::Fault(501, _)));
     }
 
     #[test]

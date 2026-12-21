@@ -11,7 +11,7 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use crate::alsa::{AlsaPcm, PcmSettings, Written};
+use crate::alsa::{AlsaPcm, Mixer, MixerLevel, PcmSettings, Written};
 use crate::format::{self, Format, Header};
 use crate::pack::{self, DeviceFormat, DsdGuard};
 use crate::source::{Chunk, Source, SourceOptions};
@@ -38,8 +38,64 @@ pub trait Output: Send {
     }
 }
 
+/// A-CTL-10: DSD plays with the DAC's mixer at 0 dB, and the level the user had
+/// is put back before any PCM plays again. Many DACs (the Topping D10s) play DSD
+/// at full level whatever the mixer says, so a low level would only be a trap for
+/// the next PCM track.
+pub struct DsdVolume {
+    pub device: String,
+    pub control: String,
+    pub index: u32,
+    /// The user's level while DSD plays, shared with the transport, which shows it
+    /// and ignores changes until it is put back.
+    pub held: Arc<Mutex<Option<MixerLevel>>>,
+}
+
+impl DsdVolume {
+    fn open(&self) -> Option<Mixer> {
+        Mixer::open(&self.device, &self.control, self.index).map_err(|e| log!("player: DSD volume: {e}")).ok()
+    }
+
+    /// Before DSD: remember the user's level (once) and open the mixer fully.
+    fn enter(&self) {
+        let mut held = self.held.lock().unwrap();
+        let Some(mixer) = self.open() else { return };
+        let Ok(level) = mixer.level() else { return };
+        if held.is_none() {
+            *held = Some(level);
+            log!("player: DSD: mixer to its maximum, level {} kept for PCM", show_level(&level));
+        }
+        if let Err(e) = mixer.set_raw(level.raw_max) {
+            log!("player: DSD volume: {e}");
+        }
+    }
+
+    /// Before PCM or after closing: put the user's level back.
+    fn leave(&self) {
+        let mut held = self.held.lock().unwrap();
+        let Some(saved) = *held else { return };
+        let Some(mixer) = self.open() else { return }; // kept: tried again next time
+        match mixer.set_raw(saved.raw) {
+            Ok(()) => {
+                *held = None;
+                log!("player: mixer back to {}", show_level(&saved));
+            }
+            Err(e) => log!("player: DSD volume: {e}"),
+        }
+    }
+}
+
+fn show_level(level: &MixerLevel) -> String {
+    match level.centidb {
+        Some((db, _, _)) => format!("{:.2} dB", db as f64 / 100.0),
+        None => format!("step {}", level.raw),
+    }
+}
+
 pub struct AlsaOutput {
     pub pcm: AlsaPcm,
+    /// `None` with `dsd_volume=on` or without a mixer.
+    pub dsd_volume: Option<DsdVolume>,
     pub settings: PcmSettings,
     /// A-DAC-2: force a USB reconnect when the device is opened while suspended
     /// and was closed less than this long ago. `None`: never.
@@ -52,6 +108,13 @@ impl Output for AlsaOutput {
         self.pcm.configured_for(source)
     }
     fn configure(&mut self, source: &Format) -> Result<DeviceFormat, String> {
+        if let Some(v) = &self.dsd_volume {
+            if matches!(source.encoding, format::Encoding::Dsd) {
+                v.enter();
+            } else {
+                v.leave();
+            }
+        }
         let f = self.pcm.configure(source, &self.settings)?;
         log!(
             "{source} -> {} @ {} Hz, buffer {} frames, period {}",
@@ -113,6 +176,9 @@ impl Output for AlsaOutput {
             self.closed_at = Some(Instant::now());
         }
         self.pcm.close();
+        if let Some(v) = &self.dsd_volume {
+            v.leave();
+        }
     }
 }
 

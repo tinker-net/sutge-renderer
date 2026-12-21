@@ -67,6 +67,12 @@ Requirements:
   percentage evenly over the raw steps left only 80–90 % usable with a −127 to 0 dB
   control (user, 2026-12-22). `GetVolume` answers the percentage last set while the
   mixer is still at the step it left.
+- **A-CTL-10** With `dsd_volume=off` (the default), DSD plays with the DAC's mixer at
+  0 dB: the user's level is kept before the DAC is set up for DSD and put back before it
+  is set up for PCM (also in a gapless DSD→PCM change) and when it is closed. While DSD
+  plays, `SetVolume`/`SetVolumeDB` are answered OK and ignored, and reads return the kept
+  level. The Topping D10s plays DSD at full level whatever its mixer says (2026-12-22).
+  The kept level lives in memory: if the renderer dies during DSD the mixer stays at 0 dB.
 - **A-CTL-6** `Seek` with `REL_TIME` must resume in well under a second (see A-HTTP-5).
 - **A-CTL-7** Audirvāna parks a test URI after each Stop and before each track,
   and never plays it: `audioTest.pcm`, `audio/L16;channels=2;rate=44100`,

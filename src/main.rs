@@ -116,14 +116,21 @@ fn run(path: &std::path::Path) -> Result<(), String> {
 
     let status = Arc::new(Mutex::new(Status::default()));
     let (commands, receiver) = mpsc::channel();
+    let held = Arc::default();
     let renderer = Renderer::new(
         commands,
         Arc::clone(&status),
-        MixerConfig { device: config.device.clone(), control: config.mixer.clone(), index: config.mixer_index },
+        MixerConfig { device: config.device.clone(), control: config.mixer.clone(), index: config.mixer_index, held: Arc::clone(&held) },
         config.dsd,
     );
     let output = AlsaOutput {
         pcm: alsa::AlsaPcm::new(&config.device)?,
+        dsd_volume: match (&config.mixer, config.dsd_volume) {
+            (Some(control), false) => {
+                Some(player::DsdVolume { device: config.device.clone(), control: control.clone(), index: config.mixer_index, held })
+            }
+            _ => None,
+        },
         settings: alsa::PcmSettings { buffer_ms: config.buffer_ms, period_ms: config.period_ms },
         wake_reset: (config.wake_reset_seconds > 0).then(|| Duration::from_secs(config.wake_reset_seconds)),
         closed_at: None,

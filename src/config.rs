@@ -10,6 +10,7 @@ pub struct Config {
     pub mixer: Option<String>,
     pub mixer_index: u32,
     pub dsd: bool,
+    pub dsd_volume: bool,
     pub port: u16,
     pub address: Option<Ipv4Addr>,
     pub uuid: Option<String>,
@@ -29,6 +30,7 @@ impl Default for Config {
             mixer: None,
             mixer_index: 0,
             dsd: true,
+            dsd_volume: false,
             port: 49200,
             address: None,
             uuid: None,
@@ -66,6 +68,13 @@ impl Config {
                         "native" | "on" | "true" | "yes" => true,
                         "off" | "false" | "no" => false,
                         _ => return Err(format!("dsd: use native or off, not {value}")),
+                    }
+                }
+                "dsd_volume" => {
+                    c.dsd_volume = match value {
+                        "on" | "true" | "yes" => true,
+                        "off" | "false" | "no" => false,
+                        _ => return Err(format!("dsd_volume: use on or off, not {value}")),
                     }
                 }
                 "port" => c.port = number(key, value)?,
